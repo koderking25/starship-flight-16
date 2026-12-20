@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Flight 16">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 fill=%22black%22/%3E%3Cpath d=%22M27 54V20Q27 8 32 4Q37 8 37 20V54Z%22 fill=%22%23ddd%22/%3E%3Cpath d=%22M29 54Q32 64 35 54Z%22 fill=%22%23ff8a3d%22/%3E%3C/svg%3E">
+<title>Starship Flight 16 · Mission Control</title>
+<meta name="claude:search" content="A live mission tracker for SpaceX Starship Flight 16 in a black, SpaceX-webcast style. It shows a countdown, mission clock, timeline, modeled telemetry gauges, an orbital ground-track map with day and night, a livestream picker, facts and hidden easter eggs.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700&family=Barlow+Condensed:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#000;--ink:#fff;--dim:rgba(255,255,255,.55);--faint:rgba(255,255,255,.14);--line:rgba(255,255,255,.18);--accent:#fff;--fire:#ff8a3d;--go:#3ddc84;--panel:#0a0a0b;color-scheme:dark}
+body.mars{--accent:#e2552a;--fire:#ff6a2a;--panel:#120806;--bg:#0b0302}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip;transition:background .6s}
+a{color:inherit}
+button{font:inherit;color:inherit;background:none;border:1px solid var(--line);border-radius:0;padding:10px 16px;min-height:44px;cursor:pointer;text-transform:uppercase;letter-spacing:.14em;font-size:13px;font-weight:600;transition:background .2s,border-color .2s}
+button:hover{background:rgba(255,255,255,.08);border-color:var(--ink)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.on{background:var(--ink);color:#000;border-color:var(--ink)}
+.cap{text-transform:uppercase;letter-spacing:.2em;font-size:12px;font-weight:600;color:var(--dim)}
+.cond{font-family:"Barlow Condensed",Barlow,sans-serif}
+.wrap{max-width:1320px;margin:0 auto;padding:0 24px}
+section{border-top:1px solid var(--faint);padding:72px 0}
+h2{font:500 40px/1.05 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.06em;margin:6px 0 28px}
+
+/* header */
+header{position:sticky;top:0;z-index:50;background:rgba(0,0,0,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--faint)}
+header .wrap{display:flex;align-items:center;gap:24px;height:64px}
+.brand{display:flex;align-items:baseline;gap:12px;cursor:pointer;user-select:none;text-decoration:none}
+.brand b{font:600 22px/1 "Barlow Condensed";letter-spacing:.42em}
+.brand span{font:500 13px/1 Barlow;letter-spacing:.3em;color:var(--dim)}
+nav{display:flex;gap:22px;margin-left:12px}
+nav a{text-decoration:none;text-transform:uppercase;letter-spacing:.18em;font-size:12px;font-weight:600;color:var(--dim)}
+nav a:hover{color:var(--ink)}
+.hdr-r{margin-left:auto;display:flex;align-items:center;gap:10px}
+.pill{display:flex;align-items:center;gap:8px;border:1px solid var(--line);padding:8px 12px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:600;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--go);box-shadow:0 0 10px var(--go);animation:pulse 2s infinite}
+@keyframes pulse{50%{opacity:.35}}
+.hdr-r button{padding:8px 12px;min-height:38px;font-size:11px}
+@media(max-width:1180px){nav{display:none}}
+@media(max-width:560px){.hdr-r .opt{display:none}.brand span{display:none}}
+
+/* hero */
+.hero{position:relative;min-height:calc(100vh - 64px);display:flex;align-items:stretch;overflow:hidden;border:0;padding:0}
+#stars{position:absolute;inset:0;width:100%;height:100%}
+.hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:24px;width:100%;align-items:center;padding-top:40px;padding-bottom:40px}
+.mission{font:500 15px/1.3 Barlow;letter-spacing:.32em;text-transform:uppercase;color:var(--dim)}
+.mission strong{color:var(--ink);font-weight:600}
+.clock-label{margin-top:34px}
+#clock{font:300 clamp(64px,11vw,168px)/.92 "Barlow Condensed";letter-spacing:.02em;font-variant-numeric:tabular-nums;margin:8px 0 6px;white-space:nowrap}
+#clock .sign{color:var(--dim);margin-right:.08em}
+#phaseLine{font:500 22px/1.3 Barlow Condensed;letter-spacing:.24em;text-transform:uppercase}
+.facts-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--faint);border:1px solid var(--faint);margin-top:34px;max-width:760px}
+.facts-row div{background:rgba(0,0,0,.6);padding:14px 16px}
+.facts-row b{display:block;font:500 22px/1.2 "Barlow Condensed";letter-spacing:.04em;font-variant-numeric:tabular-nums;margin-top:4px}
+.progress{margin-top:26px;max-width:760px}
+.bar{height:3px;background:var(--faint);position:relative;margin-top:10px}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--accent);box-shadow:0 0 12px var(--accent)}
+.bar-l{display:flex;justify-content:space-between;margin-top:8px}
+#ticker{margin-top:28px;max-width:760px;min-height:56px;font-size:17px;color:var(--dim);border-left:2px solid var(--accent);padding-left:16px;transition:opacity .4s}
+#ticker b{color:var(--ink);font-weight:600}
+.cta{display:flex;gap:12px;margin-top:28px;flex-wrap:wrap}
+.cta button.primary{background:var(--ink);color:#000;border-color:var(--ink)}
+.cta button.primary:hover{background:#ddd}
+.stack{height:min(78vh,720px);width:100%}
+.stack svg{height:100%;width:100%;overflow:visible}
+#rocket{transition:transform 3s cubic-bezier(.5,0,.9,.4)}
+#flame{opacity:0;transition:opacity .4s}
+.launching #flame{opacity:1}
+#arms{transition:transform 1.2s ease}
+@media(max-width:820px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.stack{height:420px;order:-1}.facts-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* timeline */
+.tl{border-top:1px solid var(--faint);border-bottom:1px solid var(--faint);background:#000;padding:26px 0 18px;overflow:hidden}
+body.mars .tl{background:var(--bg)}
+.tl-scroll{overflow-x:auto;scrollbar-width:none}
+.tl-scroll::-webkit-scrollbar{display:none}
+.tl-track{position:relative;min-width:1100px;height:96px;margin:0 30px}
+.tl-line{position:absolute;left:0;right:0;top:44px;height:2px;background:var(--faint)}
+.tl-fill{position:absolute;left:0;top:44px;height:2px;background:var(--ink);box-shadow:0 0 10px var(--ink);width:0}
+.ev{position:absolute;top:0;transform:translateX(-50%);text-align:center;width:110px}
+.ev .lbl{font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:var(--dim);height:34px;display:flex;align-items:flex-end;justify-content:center;line-height:1.2}
+.ev .pt{width:12px;height:12px;border-radius:50%;border:2px solid var(--dim);background:#000;margin:3px auto 0}
+.ev .t{font:500 13px "Barlow Condensed";letter-spacing:.08em;color:var(--dim);margin-top:12px;font-variant-numeric:tabular-nums}
+.ev.done .pt{background:var(--ink);border-color:var(--ink)}
+.ev.done .lbl,.ev.done .t{color:var(--ink)}
+.ev.next .pt{border-color:var(--ink);box-shadow:0 0 0 6px rgba(255,255,255,.12);animation:pulse 1.4s infinite}
+.ev.next .lbl{color:var(--ink)}
+.tl-now{position:absolute;top:36px;width:2px;height:18px;background:var(--accent);box-shadow:0 0 14px var(--accent);transform:translateX(-1px)}
+
+/* live */
+.live-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px}
+@media(max-width:1000px){.live-grid{grid-template-columns:minmax(0,1fr)}}
+.player{background:var(--panel);border:1px solid var(--faint)}
+.screen{position:relative;aspect-ratio:16/9;background:#050505;display:grid;place-items:center;overflow:hidden}
+.screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.screen .idle{text-align:center;padding:24px;z-index:1}
+.screen .idle b{display:block;font:500 30px/1.1 "Barlow Condensed";letter-spacing:.14em;text-transform:uppercase;margin:8px 0 16px}
+.tabs{display:flex;flex-wrap:wrap;gap:0;border-top:1px solid var(--faint)}
+.tabs button{border:0;border-right:1px solid var(--faint);flex:1 1 auto;min-height:48px;font-size:11px}
+.tabs a{display:flex;align-items:center;justify-content:center;gap:6px;padding:0 16px;text-decoration:none;text-transform:uppercase;letter-spacing:.14em;font-size:11px;font-weight:600;flex:1 1 auto;min-height:48px;background:var(--ink);color:#000}
+.tele{display:grid;gap:24px}
+.stage{border:1px solid var(--faint);background:var(--panel);padding:18px}
+.stage-h{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+.stage-h b{font:500 22px/1 "Barlow Condensed";letter-spacing:.16em;text-transform:uppercase}
+.st{font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:600;padding:4px 8px;border:1px solid var(--line);color:var(--dim)}
+.st.good{border-color:var(--go);color:var(--go)}
+.st.burn{border-color:var(--fire);color:var(--fire)}
+.gauges{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 110px;gap:8px;align-items:center}
+.gauge{position:relative}
+.gauge svg{width:100%;display:block}
+.gauge .v{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-top:8px}
+.gauge .v b{font:400 28px/1 "Barlow Condensed";font-variant-numeric:tabular-nums}
+.gauge .v span{font-size:10px;letter-spacing:.2em;color:var(--dim);margin-top:4px;text-transform:uppercase}
+.engines svg{width:100%;display:block}
+.eng{fill:#1c1c1f;stroke:rgba(255,255,255,.35);stroke-width:.6;transition:fill .2s}
+.eng.lit{fill:var(--fire);stroke:#ffd3b0;filter:drop-shadow(0 0 3px var(--fire))}
+.note{font-size:13px;color:var(--dim);margin-top:12px}
+
+/* tracker */
+.map-wrap{position:relative;border:1px solid var(--faint);background:#030406}
+#map{display:block;width:100%;aspect-ratio:2/1;cursor:grab}
+.map-ui{position:absolute;top:14px;right:14px;display:flex;gap:0}
+.map-ui button{background:rgba(0,0,0,.7);min-height:38px;padding:6px 12px;font-size:11px}
+.map-ui button.on{background:#fff;color:#000}
+.map-tag{position:absolute;left:14px;top:14px;background:rgba(0,0,0,.7);border:1px solid var(--faint);padding:8px 12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--faint);border:1px solid var(--faint);border-top:0}
+.stats div{background:var(--panel);padding:16px}
+.stats b{display:block;font:400 26px/1.15 "Barlow Condensed";font-variant-numeric:tabular-nums;margin-top:4px}
+
+/* facts */
+.fact-big{font:300 clamp(28px,3.6vw,46px)/1.15 "Barlow Condensed";letter-spacing:.02em;max-width:1000px;min-height:3.6em;transition:opacity .5s}
+.fact-big em{font-style:normal;color:var(--accent);font-weight:500}
+body:not(.mars) .fact-big em{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
+.fact-nav{display:flex;gap:10px;margin:22px 0 46px;align-items:center}
+.livefacts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1px;background:var(--faint);border:1px solid var(--faint)}
+.livefacts div{background:var(--panel);padding:22px}
+.livefacts b{display:block;font:300 38px/1.1 "Barlow Condensed";font-variant-numeric:tabular-nums;margin:6px 0 4px}
+.livefacts p{margin:0;font-size:14px;color:var(--dim)}
+
+/* vehicle */
+.veh{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px}
+.spec{border-top:1px solid var(--ink);padding-top:18px}
+.spec h3{font:500 28px/1 "Barlow Condensed";letter-spacing:.14em;text-transform:uppercase;margin:0 0 4px}
+.spec dl{display:grid;grid-template-columns:minmax(0,1fr) auto;margin:18px 0 0}
+.spec dt,.spec dd{padding:11px 0;border-bottom:1px solid var(--faint);margin:0}
+.spec dt{color:var(--dim);text-transform:uppercase;letter-spacing:.14em;font-size:12px;font-weight:600;display:flex;align-items:center}
+.spec dd{text-align:right;font:500 18px "Barlow Condensed";letter-spacing:.06em}
+
+/* feed */
+.feed-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:1000px){.feed-grid{grid-template-columns:minmax(0,1fr)}}
+.now-card{border:1px solid var(--ink);background:var(--panel);padding:24px;margin-bottom:24px}
+.now-card .k{display:flex;align-items:center;gap:10px}
+.now-card h3{font:500 34px/1.05 "Barlow Condensed";letter-spacing:.06em;text-transform:uppercase;margin:10px 0 12px}
+.now-card p{margin:0;font-size:19px;line-height:1.5}
+.heard{margin-top:16px;padding-top:14px;border-top:1px solid var(--faint);color:var(--dim);font-size:15px}
+.heard q{color:var(--ink);font-style:italic}
+.upnext{display:flex;justify-content:space-between;gap:12px;align-items:baseline;border:1px solid var(--faint);padding:16px 20px;margin-bottom:24px;flex-wrap:wrap}
+.upnext b{font:500 22px "Barlow Condensed";letter-spacing:.08em;text-transform:uppercase}
+.upnext span.t{font:400 30px "Barlow Condensed";font-variant-numeric:tabular-nums}
+.log{list-style:none;margin:0;padding:0;max-height:560px;overflow-y:auto;border-top:1px solid var(--faint)}
+.log li{display:grid;grid-template-columns:92px minmax(0,1fr);gap:14px;padding:16px 0;border-bottom:1px solid var(--faint);animation:slidein .5s}
+.log time{font:500 15px "Barlow Condensed";letter-spacing:.06em;color:var(--dim);font-variant-numeric:tabular-nums;padding-top:2px}
+.log b{display:block;text-transform:uppercase;letter-spacing:.12em;font-size:14px;margin-bottom:4px}
+.log p{margin:0;color:var(--dim)}
+.log li.ll b{color:var(--go)}
+@keyframes slidein{from{opacity:0;transform:translateY(-8px)}}
+.catches{display:grid;gap:16px}
+.catch{border:1px solid var(--faint);background:var(--panel);padding:20px;transition:border-color .3s,box-shadow .3s}
+.catch.hot{border-color:var(--fire);box-shadow:0 0 0 1px var(--fire),0 0 40px rgba(255,138,61,.25)}
+.catch.yes{border-color:var(--go)}
+.catch.no{border-color:#ff4d4d}
+.catch h3{font:500 26px/1 "Barlow Condensed";letter-spacing:.12em;text-transform:uppercase;margin:8px 0 6px}
+.catch .cd{font:300 46px/1 "Barlow Condensed";font-variant-numeric:tabular-nums;margin:10px 0}
+.catch .msg{font-size:16px;min-height:3em}
+.catch .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.catch .btns button{flex:1 1 120px}
+.catch .btns button.pick-yes{background:var(--go);color:#000;border-color:var(--go)}
+.catch .btns button.pick-no{background:#ff4d4d;color:#000;border-color:#ff4d4d}
+.score{border:1px solid var(--faint);padding:18px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.score b{font:500 24px "Barlow Condensed";letter-spacing:.12em;text-transform:uppercase}
+.gloss-tools{display:flex;gap:12px;margin-bottom:20px}
+.gloss-tools input{flex:1;font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--line);padding:12px 14px;min-height:44px}
+.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1px;background:var(--faint);border:1px solid var(--faint)}
+.gloss div{background:var(--panel);padding:18px}
+.gloss b{display:block;font:500 20px "Barlow Condensed";letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+.gloss p{margin:0;color:var(--dim);font-size:15px}
+/* now bar */
+.nowbar{border-top:1px solid var(--faint);font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:600}
+.nowbar .wrap{display:flex;gap:16px;align-items:center;height:34px;overflow:hidden;white-space:nowrap}
+.nowbar #nbPhase{color:var(--ink);overflow:hidden;text-overflow:ellipsis}
+.nowbar #nbNext{margin-left:auto;color:var(--dim);font-variant-numeric:tabular-nums}
+.nowbar.alert{background:#2a1606}.nowbar.alert #nbPhase{color:var(--fire)}
+.nowbar.scrub{background:#2a0b0b}.nowbar.scrub #nbPhase{color:#ff6b6b}
+#driveBtn{background:var(--ink);color:#000;border-color:var(--ink)}
+/* director */
+.director{display:flex;align-items:center;gap:12px;padding:12px 16px;border-top:1px solid var(--faint);flex-wrap:wrap}
+.director .ai{display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:700}
+.director .ai i{width:8px;height:8px;border-radius:50%;background:var(--fire);box-shadow:0 0 10px var(--fire)}
+.director p{margin:0;flex:1 1 240px;font-size:14px;color:var(--dim)}
+.director button{min-height:38px;padding:6px 12px;font-size:11px}
+.tabs button .lv{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;background:#444;vertical-align:1px}
+.tabs button .lv.live{background:#ff3b30;box-shadow:0 0 8px #ff3b30}
+.tabs button .lv.off{background:#333}
+/* status card */
+.now-card.scrub{border-color:#ff6b6b}.now-card.hold{border-color:#ffc23d}
+/* drive mode */
+#drive{position:fixed;inset:0;z-index:120;background:#000;display:none;flex-direction:column;padding:calc(18px + env(safe-area-inset-top)) 20px calc(18px + env(safe-area-inset-bottom));gap:14px;overflow-y:auto}
+#drive.open{display:flex}
+#drive .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#drive .warn{font-size:14px;color:var(--dim);border:1px solid var(--faint);padding:10px 12px}
+#dClock{font:300 clamp(64px,22vw,150px)/.95 "Barlow Condensed";font-variant-numeric:tabular-nums;letter-spacing:.01em}
+#dTitle{font:500 clamp(30px,8vw,56px)/1.05 "Barlow Condensed";text-transform:uppercase;letter-spacing:.04em}
+#dText{font-size:clamp(18px,4.6vw,24px);line-height:1.4;color:#ddd}
+#dNext{font:500 20px "Barlow Condensed";letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+#drive .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:auto}
+#drive .row button{min-height:64px;font-size:14px}
+#drive .catchrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#drive .catchrow div{border:1px solid var(--faint);padding:12px}
+#drive .catchrow b{display:block;font:500 24px "Barlow Condensed";letter-spacing:.06em;margin-top:2px}
+#drive.hot{animation:hotbg 1s infinite}
+@keyframes hotbg{50%{background:#2a1606}}
+/* mobile */
+.mnav{display:none}
+@media(max-width:760px){
+  body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+  header .wrap{height:56px;gap:10px}
+  .brand b{font-size:18px;letter-spacing:.3em}
+  .pill{padding:6px 8px;font-size:10px;letter-spacing:.1em}
+  #driveBtn{padding:6px 10px;min-height:36px;font-size:11px}
+  .wrap{padding:0 16px}
+  section{padding:48px 0}
+  h2{font-size:30px}
+  .hero{min-height:auto}
+  .hero .wrap{padding-top:20px}
+  .stack{height:240px;order:2!important}
+  #clock{font-size:clamp(56px,19vw,96px)}
+  #phaseLine{font-size:17px;letter-spacing:.14em}
+  .facts-row b{font-size:18px}
+  .cta{display:none}
+  .gauges{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 84px}
+  .gauge .v b{font-size:22px}
+  .tabs button{flex:1 1 45%}
+  .now-card h3{font-size:28px}
+  .now-card p{font-size:17px}
+  .log li{grid-template-columns:70px minmax(0,1fr)}
+  .mnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:70;background:rgba(0,0,0,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+  .mnav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:60px;text-decoration:none;font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;color:var(--dim)}
+  .mnav a svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.6}
+  .mnav a.on{color:var(--ink)}
+  #simBtn{bottom:calc(74px + env(safe-area-inset-bottom));right:12px;min-height:38px;padding:6px 10px}
+  #sim{bottom:calc(60px + env(safe-area-inset-bottom))}
+  #sim .wrap{padding-right:16px}
+  .map-ui{top:8px;right:8px}.map-tag{display:none}
+}
+footer{border-top:1px solid var(--faint);padding:40px 0 90px;color:var(--dim);font-size:14px}
+footer a{color:var(--ink)}
+footer .wrap{display:grid;gap:10px}
+
+/* sim drawer */
+#simBtn{position:fixed;right:18px;bottom:18px;z-index:60;background:#000}
+#sim{position:fixed;left:0;right:0;bottom:0;z-index:59;background:rgba(5,5,6,.95);backdrop-filter:blur(12px);border-top:1px solid var(--line);transform:translateY(110%);transition:transform .35s}
+#sim.open{transform:none}
+#sim .wrap{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding-top:14px;padding-bottom:14px;padding-right:110px}
+#sim input[type=range]{flex:1 1 300px;accent-color:#fff;height:44px}
+#simT{font:500 20px "Barlow Condensed";min-width:130px;font-variant-numeric:tabular-nums}
+
+/* overlays */
+#toast{position:fixed;left:50%;top:84px;transform:translate(-50%,-20px);z-index:90;background:#000;border:1px solid var(--ink);padding:14px 22px;opacity:0;pointer-events:none;transition:.35s;text-transform:uppercase;letter-spacing:.2em;font-weight:600;font-size:13px;text-align:center;max-width:90vw}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#fly{position:fixed;left:0;bottom:-200px;width:46px;z-index:95;pointer-events:none;display:none}
+.modal{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.86);display:none;place-items:center;padding:20px}
+.modal.open{display:grid}
+.modal-box{background:#000;border:1px solid var(--line);max-width:560px;width:100%;padding:28px}
+.modal-box h3{font:500 28px "Barlow Condensed";letter-spacing:.16em;text-transform:uppercase;margin:0 0 16px}
+.poll{display:grid;gap:6px;margin:16px 0 22px}
+.poll div{display:flex;justify-content:space-between;border-bottom:1px solid var(--faint);padding:8px 0;letter-spacing:.14em;text-transform:uppercase;font-size:13px;font-weight:600}
+.poll i{font-style:normal;color:var(--dim)}
+.poll i.go{color:var(--go)}
+.shake{animation:shake .5s linear 6}
+@keyframes shake{25%{transform:translate(2px,-2px)}50%{transform:translate(-2px,1px)}75%{transform:translate(1px,2px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="brand" id="brand" title="Starship"><b>STARSHIP</b><span>FLIGHT 16</span></a>
+    <nav><a href="#feed">What's happening</a><a href="#live">Livestream</a><a href="#tracker">Tracker</a><a href="#decoder">Decoder</a><a href="#facts">Facts</a></nav>
+    <div class="hdr-r">
+      <div class="pill"><i class="dot" id="statusDot"></i><span id="status">Go for launch</span></div>
+      <button class="opt" id="unitBtn" title="Switch units">km/h</button>
+      <button class="opt" id="soundBtn" title="Countdown sounds">Sound off</button>
+      <button class="opt" id="notifyBtn" title="Get alerts for key events">Alerts</button>
+      <button class="opt" id="voiceBtn" title="Speak updates out loud">Voice off</button>
+      <button id="driveBtn" title="Hands-free mode with spoken updates">Drive</button>
+    </div>
+  </div>
+  <div class="nowbar" id="nowbar"><div class="wrap"><span id="nbPhase">Standing by</span><span id="nbNext"></span></div></div>
+</header>
+
+<section class="hero" id="top">
+  <canvas id="stars"></canvas>
+  <div class="wrap">
+    <div>
+      <div class="mission"><strong>Starlink Group 31-3</strong> &nbsp;·&nbsp; Starbase, Texas &nbsp;·&nbsp; Pad 2</div>
+      <div class="cap clock-label" id="clockLabel">Countdown to liftoff</div>
+      <div id="clock"><span class="sign">T−</span>00:00:00</div>
+      <div id="phaseLine">Standing by</div>
+      <div class="facts-row">
+        <div><span class="cap">Liftoff (your time)</span><b id="liftLocal">—</b></div>
+        <div><span class="cap">Launch window</span><b id="windowTxt">21:00–22:15 UTC</b></div>
+        <div><span class="cap">Ship catch</span><b id="catchLocal">—</b></div>
+      </div>
+      <div class="progress">
+        <div class="bar-l"><span class="cap">Mission elapsed <b id="elapsed" style="color:var(--ink)">00:00:00</b></span><span class="cap">To ship catch <b id="remain" style="color:var(--ink)">22:32:09</b></span></div>
+        <div class="bar"><i id="mbar" style="width:0"></i></div>
+      </div>
+      <div id="ticker"></div>
+      <div class="cta">
+        <button class="primary" onclick="location.hash='live'">Watch live</button>
+        <button onclick="location.hash='tracker'">Track Starship</button>
+      </div>
+    </div>
+    <div class="stack" id="stackBox">
+      <svg viewBox="0 0 260 760" aria-label="Starship and Super Heavy on the launch tower">
+        <defs>
+          <linearGradient id="steel" x1="0" x2="1">
+            <stop offset="0" stop-color="#5c5f66"/><stop offset=".35" stop-color="#e8eaee"/><stop offset=".55" stop-color="#b9bcc3"/><stop offset="1" stop-color="#3d3f44"/>
+          </linearGradient>
+          <linearGradient id="tiles" x1="0" x2="1">
+            <stop offset="0" stop-color="#0d0d0f"/><stop offset=".5" stop-color="#2a2a2e"/><stop offset="1" stop-color="#0d0d0f"/>
+          </linearGradient>
+          <linearGradient id="fire" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#fff"/><stop offset=".15" stop-color="#ffd9a8"/><stop offset=".5" stop-color="#ff8a3d" stop-opacity=".8"/><stop offset="1" stop-color="#ff5a1a" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <!-- tower -->
+        <g id="tower" opacity=".9">
+          <rect x="182" y="20" width="34" height="690" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="1.4"/>
+          <path id="lattice" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1"/>
+          <rect x="176" y="10" width="46" height="12" fill="rgba(255,255,255,.35)"/>
+          <g id="arms"><path d="M182 172 L120 160 L120 166 L182 182 Z M182 196 L120 206 L120 200 L182 186 Z" fill="rgba(255,255,255,.55)"/></g>
+        </g>
+        <!-- pad -->
+        <rect x="30" y="706" width="200" height="8" fill="rgba(255,255,255,.3)"/>
+        <rect x="50" y="690" width="110" height="18" fill="none" stroke="rgba(255,255,255,.35)"/>
+        <g id="rocket">
+          <path id="flame" d="M76 690 Q105 860 105 900 Q105 860 134 690 Z" fill="url(#fire)"/>
+          <!-- booster -->
+          <rect x="76" y="330" width="58" height="358" fill="url(#steel)"/>
+          <g stroke="rgba(0,0,0,.25)" stroke-width="1"><line x1="76" y1="400" x2="134" y2="400"/><line x1="76" y1="470" x2="134" y2="470"/><line x1="76" y1="540" x2="134" y2="540"/><line x1="76" y1="610" x2="134" y2="610"/></g>
+          <!-- grid fins (3) -->
+          <rect x="66" y="344" width="12" height="20" fill="#7d8088"/><rect x="132" y="344" width="12" height="20" fill="#7d8088"/>
+          <!-- hot stage ring -->
+          <rect x="76" y="316" width="58" height="14" fill="#2a2b2f"/>
+          <g fill="#ff8a3d" opacity=".6"><rect x="80" y="320" width="6" height="6"/><rect x="92" y="320" width="6" height="6"/><rect x="104" y="320" width="6" height="6"/><rect x="116" y="320" width="6" height="6"/><rect x="126" y="320" width="5" height="6"/></g>
+          <!-- ship -->
+          <rect x="76" y="140" width="58" height="176" fill="url(#steel)"/>
+          <rect x="76" y="140" width="22" height="176" fill="url(#tiles)" opacity=".92"/>
+          <path d="M76 140 Q76 58 105 40 Q134 58 134 140 Z" fill="url(#steel)"/>
+          <path d="M76 140 Q76 58 105 40 Q92 60 98 140 Z" fill="url(#tiles)" opacity=".92"/>
+          <!-- flaps -->
+          <path d="M76 82 L62 96 L62 124 L76 120 Z M134 82 L148 96 L148 124 L134 120 Z" fill="#3a3b40"/>
+          <path d="M76 270 L58 286 L58 314 L76 314 Z M134 270 L152 286 L152 314 L134 314 Z" fill="#3a3b40"/>
+          <text x="112" y="250" fill="rgba(0,0,0,.55)" font-family="Barlow Condensed" font-size="11" letter-spacing="3" transform="rotate(-90 112 250)">S43</text>
+          <text x="112" y="560" fill="rgba(0,0,0,.55)" font-family="Barlow Condensed" font-size="11" letter-spacing="3" transform="rotate(-90 112 560)">B23</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<div class="tl">
+  <div class="wrap"><div class="tl-scroll" id="tlScroll"><div class="tl-track" id="tl"><div class="tl-line"></div><div class="tl-fill" id="tlFill"></div><div class="tl-now" id="tlNow"></div></div></div></div>
+</div>
+
+<section id="feed">
+  <div class="wrap">
+    <div class="cap">Live mission feed</div>
+    <h2>What's happening right now</h2>
+    <div class="feed-grid">
+      <div>
+        <div class="now-card" id="nowCard">
+          <div class="k"><i class="dot"></i><span class="cap" id="nowWhen">Now</span></div>
+          <h3 id="nowTitle">—</h3>
+          <p id="nowText">—</p>
+          <div class="heard" id="nowHeard"></div>
+        </div>
+        <div class="upnext"><div><span class="cap">Up next</span><br><b id="nextTitle">—</b></div><span class="t" id="nextIn">—</span></div>
+        <div class="cap" style="margin-bottom:8px">Mission log · newest first</div>
+        <ul class="log" id="log"></ul>
+      </div>
+      <div class="catches">
+        <div class="score"><div><span class="cap">The big goal</span><br><b>Double catch</b></div><b id="scoreTxt">0 / 2</b></div>
+        <div class="catch" id="cB">
+          <span class="cap">Catch 1 · Super Heavy B23</span>
+          <h3>Booster catch</h3>
+          <div class="cd" id="cBcd">—</div>
+          <div class="msg" id="cBmsg"></div>
+          <div class="btns"><button data-c="b" data-v="yes">Caught it</button><button data-c="b" data-v="no">Didn't catch</button></div>
+        </div>
+        <div class="catch" id="cS">
+          <span class="cap">Catch 2 · Starship S43</span>
+          <h3>Ship catch</h3>
+          <div class="cd" id="cScd">—</div>
+          <div class="msg" id="cSmsg"></div>
+          <div class="btns"><button data-c="s" data-v="yes">Caught it</button><button data-c="s" data-v="no">Didn't catch</button></div>
+        </div>
+        <p class="note">The app can't see the video, so it can't confirm a catch by itself. It tells you exactly when to look, and you tap what you saw. Turn on Alerts and Sound at the top to get a heads-up a minute before each catch. On Flight 15 the booster ran low on fuel during its return and was sent to the ocean instead of the tower, so the booster catch is a real nail-biter.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="live">
+  <div class="wrap">
+    <div class="cap">Live coverage</div>
+    <h2>Watch Starship fly</h2>
+    <div class="live-grid">
+      <div class="player">
+        <div class="screen" id="screen">
+          <div class="idle" id="idle"><span class="cap">Livestream</span><b>Tap to start the stream</b><button class="primary on" id="loadDefault">Start the auto director</button></div>
+        </div>
+        <div class="director"><span class="ai"><i></i>Auto director</span><p id="dirWhy">Picks the best stream for each moment of the flight.</p><button id="dirBtn" class="on">Auto on</button></div>
+        <div class="tabs" id="tabs"></div>
+      </div>
+      <div class="tele">
+        <div class="stage">
+          <div class="stage-h"><b>Super Heavy · B23</b><span class="st" id="bSt">On pad</span></div>
+          <div class="gauges">
+            <div class="gauge" id="gBs"></div><div class="gauge" id="gBa"></div>
+            <div class="engines"><svg viewBox="-50 -50 100 100" id="bEng"></svg></div>
+          </div>
+        </div>
+        <div class="stage">
+          <div class="stage-h"><b>Starship · S43</b><span class="st" id="sSt">On pad</span></div>
+          <div class="gauges">
+            <div class="gauge" id="gSs"></div><div class="gauge" id="gSa"></div>
+            <div class="engines"><svg viewBox="-50 -50 100 100" id="sEng"></svg></div>
+          </div>
+        </div>
+        <p class="note">Gauges follow a flight model built from the published Flight 16 timeline. Real telemetry is on the webcast; when it differs, trust the webcast.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="tracker">
+  <div class="wrap">
+    <div class="cap">Orbital tracker</div>
+    <h2>Where is Starship?</h2>
+    <div class="map-wrap">
+      <canvas id="map"></canvas>
+      <div class="map-tag"><span class="cap" id="mapTag">Planned ground track</span></div>
+      <div class="map-ui"><button id="flatBtn" class="on">Map</button><button id="globeBtn">Globe</button></div>
+    </div>
+    <div class="stats">
+      <div><span class="cap">Latitude</span><b id="sLat">—</b></div>
+      <div><span class="cap">Longitude</span><b id="sLon">—</b></div>
+      <div><span class="cap">Altitude</span><b id="sAlt">—</b></div>
+      <div><span class="cap">Speed</span><b id="sSpd">—</b></div>
+      <div><span class="cap">Orbit</span><b id="sOrb">—</b></div>
+      <div><span class="cap">Sky</span><b id="sSun">—</b></div>
+      <div><span class="cap">Sunrises seen</span><b id="sRise">0</b></div>
+      <div><span class="cap">Distance flown</span><b id="sDist">0 km</b></div>
+      <div><span class="cap">Next Starbase pass</span><b id="sPass">—</b></div>
+    </div>
+    <p class="note">Position is modeled: about 275 km up at 26.4° inclination, timed to the published catch at T+22:32:09. SpaceX does not publish a live position, so this is an estimate.</p>
+  </div>
+</section>
+
+<section id="decoder">
+  <div class="wrap">
+    <div class="cap">Webcast decoder</div>
+    <h2>What did they just say?</h2>
+    <div class="gloss-tools"><input id="glossQ" type="search" placeholder="Type a word you heard, like nominal or RVac" aria-label="Search the decoder"></div>
+    <div class="gloss" id="gloss"></div>
+  </div>
+</section>
+
+<section id="facts">
+  <div class="wrap">
+    <div class="cap">Mission facts</div>
+    <h2>Why Flight 16 matters</h2>
+    <div class="fact-big" id="factBig"></div>
+    <div class="fact-nav"><button id="prevF" aria-label="Previous fact">←</button><button id="nextF" aria-label="Next fact">→</button><span class="cap" id="factN"></span></div>
+    <div class="livefacts">
+      <div><span class="cap">Earth around the Sun</span><b id="lfSun">—</b><p>How far Earth will travel in its orbit between now and liftoff.</p></div>
+      <div><span class="cap">Laps of Earth</span><b id="lfLaps">—</b><p>If Starship were already in orbit, laps it would finish before liftoff.</p></div>
+      <div><span class="cap">Raptor engines</span><b>39</b><p>33 on Super Heavy plus 6 on Starship: 3 sea-level and 3 vacuum.</p></div>
+      <div><span class="cap">Starlink V3 aboard</span><b>24</b><p>Each one adds about 1 Tbps of network capacity. Three carry cameras to inspect the heat shield.</p></div>
+      <div><span class="cap">You've been here</span><b id="lfHere">0 s</b><p>Starship in orbit covers <span id="lfHereKm">0</span> km in that time.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="vehicle">
+  <div class="wrap">
+    <div class="cap">The vehicle</div>
+    <h2>Starship V3</h2>
+    <div class="veh">
+      <div class="spec"><span class="cap">Full stack</span><h3>Block 3</h3><dl>
+        <dt>Height</dt><dd>124.4 m</dd><dt>Diameter</dt><dd>9 m</dd><dt>Liftoff mass</dt><dd>~5,250 t</dd><dt>Payload to LEO</dt><dd>100 t (reusable)</dd><dt>Propellant</dt><dd>Liquid methane + LOX</dd></dl></div>
+      <div class="spec"><span class="cap">First stage</span><h3>Super Heavy B23</h3><dl>
+        <dt>Engines</dt><dd>33 × Raptor 3</dd><dt>Grid fins</dt><dd>3</dd><dt>MECO</dt><dd>T+02:18</dd><dt>Catch</dt><dd>T+06:29, Pad 2</dd><dt>Build</dt><dd>5th Block 3 booster</dd></dl></div>
+      <div class="spec"><span class="cap">Second stage</span><h3>Starship S43</h3><dl>
+        <dt>Engines</dt><dd>3 SL + 3 RVac</dd><dt>Orbit</dt><dd>~275 km · ~15 laps</dd><dt>Payload</dt><dd>24 Starlink V3</dd><dt>Time in space</dt><dd>~22 h</dd><dt>Catch</dt><dd>T+22:32:09, Pad 2</dd></dl></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div>Launch time and status sync from Launch Library 2 every 10 minutes (<span id="syncTxt">not synced yet</span>). Timeline from the published Flight 16 schedule; telemetry and position are modeled, not live data.</div>
+    <div>Official coverage: <a href="https://www.spacex.com/launches/" target="_blank" rel="noopener">spacex.com/launches</a> and <a href="https://x.com/SpaceX" target="_blank" rel="noopener">@SpaceX on X</a>. Unofficial fan project, not affiliated with SpaceX.</div>
+    <div class="cap" style="margin-top:12px">Some things on this page are hidden. Start with ↑ ↑ ↓ ↓.</div>
+  </div>
+</footer>
+
+<div id="drive" role="dialog" aria-label="Drive mode">
+  <div class="top"><span class="cap">Drive mode · <span id="dStatus">—</span></span><button id="dExit">Exit</button></div>
+  <div class="warn">Eyes on the road. Updates are read out loud, so you don't need to look. Let a passenger hold the phone, or watch the replay later.</div>
+  <div id="dClock">T−00:00:00</div>
+  <div id="dTitle">—</div>
+  <div id="dText"></div>
+  <div id="dNext"></div>
+  <div class="catchrow"><div><span class="cap">Booster catch</span><b id="dB">—</b></div><div><span class="cap">Ship catch</span><b id="dS">—</b></div></div>
+  <div class="row"><button id="dVoice">Voice on</button><button id="dAudio">Stream sound off</button></div>
+</div>
+<nav class="mnav" id="mnav">
+  <a href="#top"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>Clock</a>
+  <a href="#feed"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Feed</a>
+  <a href="#live"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="13" rx="1"/><path d="M10 9l5 2.5-5 2.5z"/></svg>Watch</a>
+  <a href="#tracker"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>Track</a>
+  <a href="#decoder"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 10h8M8 14h6"/></svg>Decode</a>
+</nav>
+<button id="simBtn" title="Mission simulator">Sim</button>
+<div id="sim"><div class="wrap">
+  <span class="cap">Simulator</span>
+  <button id="simLive" class="on">Live</button>
+  <input type="range" id="simR" min="-3600" max="82200" step="1" value="0" aria-label="Mission time">
+  <span id="simT">T−01:00:00</span>
+  <button id="simPlay">Play ×60</button>
+</div></div>
+
+<div id="toast"></div>
+<svg id="fly" viewBox="0 0 20 120"><rect x="5" y="10" width="10" height="80" fill="#ddd"/><path d="M5 10 Q10 -4 15 10Z" fill="#ddd"/><path d="M5 90 Q10 130 15 90Z" fill="#ff8a3d"/></svg>
+<div class="modal" id="fd"><div class="modal-box">
+  <h3>Launch director poll</h3>
+  <div class="cap">You found the flight director console.</div>
+  <div class="poll" id="poll"></div>
+  <button id="fdClose">Close</button>
+</div></div>
+
+<script src="https://www.youtube.com/iframe_api"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script>
+{
+/* ================= mission data ================= */
+const LL2 = location.search.includes('ll=test') ? 'll-test.json' : 'https://ll.thespacedevs.com/2.3.0/launches/82873f6f-dc68-46bd-a3cb-456a3871ed27/';
+let T0 = Date.parse('2026-12-20T21:10:45Z');
+const CATCH = 81129; // T+22:32:09
+const EV = [
+  ['Liftoff', 0], ['Max-Q', 58], ['MECO', 138], ['Hot staging', 140], ['Boostback', 145],
+  ['Booster catch', 389], ['SECO', 488], ['Orbit raise', 1556], ['Starlink deploy', 2087],
+  ['Deploy done', 4510], ['Deorbit burn', 77727], ['Entry', 79801], ['Landing flip', 81111], ['Ship catch', CATCH]
+];
+// [label, YouTube channel id, key]
+const STREAMS = [
+  ['SpaceX feed · Space.com', 'UCVTomc35agH1SM6kCKzwW_g', 'spacex'], ['SpaceX feed · Space Affairs', 'UCjgjQf5OMZizKBSjmwUFiuA', 'sa'], ['NASASpaceflight', 'UCSUu1lih2RifWkKtDOJdsBA', 'nsf'],
+  ['Everyday Astronaut', 'UC6uKrU_WqJ1R2HMTY3LIx5Q', 'ea'], ['Spaceflight Now', 'UCoLdERT4-TJ82PJOHSrsZLQ', 'sfn']
+];
+// auto director: which feeds suit each part of the mission, best first, and why
+const DIRECTOR = [
+  [-1e9, -1800, ['nsf', 'ea', 'spacex', 'sa'], 'SpaceX\'s own webcast hasn\'t started, so you get NASASpaceflight\'s cameras pointed at the pad.'],
+  [-1800, 1576, ['spacex', 'sa', 'nsf', 'ea', 'sfn'], 'SpaceX\'s own feed is best now: onboard cameras, real telemetry and the official calls.'],
+  [1576, 77000, ['spacex', 'sa', 'nsf', 'ea', 'sfn'], 'Coasting in orbit. Staying on SpaceX\'s feed; if they pause coverage, switching to whoever is live.'],
+  [77000, CATCH + 900, ['spacex', 'sa', 'nsf', 'ea'], 'Coming home: SpaceX\'s feed has the reentry and tower catch cameras.'],
+  [CATCH + 900, 1e9, ['nsf', 'spacex', 'sa', 'ea'], 'Mission over. NASASpaceflight usually stays on for replays and the pad view.']
+];
+const STATUS_PLAIN = {
+  'Go for Launch': ['Go for launch', 'Everything is on track for the planned time.'],
+  'To Be Confirmed': ['Date not confirmed', 'SpaceX has a likely date but hasn\'t officially confirmed it yet.'],
+  'To Be Determined': ['No date yet', 'There is no firm launch date right now.'],
+  'On Hold': ['Countdown on hold', 'The countdown is paused so the team can look at something. They might restart it, or scrub for the day.'],
+  'Launch in Flight': ['In flight', 'Starship is flying right now!'],
+  'Launch Successful': ['Success', 'Launch Library has marked the flight as a success.'],
+  'Launch Failure': ['Failure', 'Launch Library has marked the flight as a failure.'],
+  'Partial Failure': ['Partial failure', 'Some goals worked and some didn\'t.']
+};
+const FACTS = [
+  'Flight 16 is going for <em>both catches</em>: Super Heavy at about T+6:29, and Starship after almost a full day in orbit.',
+  'If both catches work, Starship becomes the <em>first orbital rocket</em> to bring every stage home.',
+  'Super Heavy B23 lights <em>33 Raptor 3 engines</em> at once. That is more engines than any other rocket stage flying.',
+  'At T+2:20 Starship lights its engines while still attached to the booster. It is called <em>hot staging</em>, and the vented ring between them exists for it.',
+  'The tower catches rockets with two giant arms nicknamed <em>the chopsticks</em>. No landing legs needed.',
+  'Starship will circle Earth about <em>15 times</em> at roughly 275 km, about 90 minutes per lap.',
+  'In orbit Starship moves at about <em>27,900 km/h</em>. That is London to New York in about 12 minutes.',
+  'Three of the 24 Starlink satellites carry <em>cameras</em> to photograph the heat shield before reentry.',
+  'Reentry heats the windward side to about <em>1,400 °C</em>. Thousands of black hexagonal tiles take the heat.',
+  'Flight 15 in November was the first time the tower <em>caught a Starship</em>. Flight 16 tries it from orbit after 22 hours.',
+  'Starship burns <em>methane and liquid oxygen</em>. Methane can one day be made on Mars from CO₂ and water.',
+  'The full stack is <em>124.4 m tall</em>, taller than the Statue of Liberty with its pedestal.',
+  'If today slips, the backups are <em>Dec 21 and 22</em>. After that SpaceX stands down until January 4.'
+];
+
+/* plain-language feed: [T seconds, title, what it means, what you might hear] */
+const FEED = [
+  [-1800, 'Webcast is starting', 'SpaceX coverage usually starts about 30 minutes before liftoff. Hosts explain the plan while the rocket is being filled.', 'Welcome to Starbase…'],
+  [-1500, 'Fueling the rocket', 'Huge amounts of super-cold liquid methane and liquid oxygen are being pumped into both stages. The white clouds you see are frost and vented gas, which is normal.', 'Prop load is underway'],
+  [-600, 'Final 10 minutes', 'Fueling is wrapping up and the team is checking every system one last time.', 'Terminal count'],
+  [-120, 'Last checks', 'Fuel tanks are topped off and pressurized. Computers are about to take over the countdown.', 'Vehicle is in startup'],
+  [-40, 'The big GO call', 'The launch director asks if everyone is ready. If they say GO, the rocket is cleared to fly. If something looks wrong, they can stop the count right up to engine start.', 'Launch director has verified GO for launch'],
+  [-10, 'Water on the pad', 'A steel plate under the rocket sprays water to protect the pad from the engines blast.', 'Deluge active'],
+  [-3, 'Engines lighting', 'All 33 booster engines light up in a quick ripple, a few at a time.', 'Ignition… Raptor startup'],
+  [0, 'LIFTOFF!', 'Starship has left the pad. It is the biggest and most powerful rocket ever flown.', 'Liftoff of Starship!'],
+  [20, 'Clearing the tower', 'The rocket is climbing and starting to tip slightly east over the Gulf of Mexico.', 'Vehicle has cleared the tower'],
+  [58, 'Max-Q: hardest push', 'This is when the air pushes hardest on the rocket: it is going fast, and the air is still thick. After this, it gets easier.', 'We are through Max-Q'],
+  [138, 'Booster engines cut off', 'Most booster engines shut down. This is MECO (Main Engine CutOff). It is planned, not a problem.', 'MECO'],
+  [140, 'Stage separation', 'Starship lights its own engines while still sitting on the booster, then pushes away. That is called hot staging.', 'Hot staging… stage sep confirmed'],
+  [145, 'Booster turns around', 'The booster flips and fires its engines to head back to Starbase instead of falling in the ocean. If the team is not happy with it, they send it to splash down offshore instead.', 'Boostback burn startup'],
+  [182, 'Booster heading home', 'The boostback burn is done. The booster is now falling back toward the launch tower. On Flight 15 this burn ended early, so watch for the "go for catch" call.', 'Boostback shutdown… go for catch'],
+  [364, 'Booster landing burn', 'The booster relights engines to slow from about 4,000 km/h down to almost zero, right beside the tower.', 'Landing burn startup'],
+  [389, 'BOOSTER CATCH ATTEMPT', 'The tower\'s giant arms (the "chopsticks") try to grab the booster in mid-air. Look at the tower on the stream now!', 'The tower has caught the booster!'],
+  [488, 'Starship engines cut off', 'Starship has reached its target speed (about 26,600 km/h) and shuts its engines down. SECO means Second Engine CutOff. "Nominal" just means "as planned".', 'SECO… nominal orbit insertion'],
+  [600, 'Coasting through space', 'Starship is gliding above the atmosphere. Live video now comes down through Starlink satellites.', 'Coasting… Starlink connectivity'],
+  [1556, 'Raising the orbit', 'A short engine burn lifts Starship into a proper orbit, about 275 km up, so it can stay up for almost a day.', 'Orbit raise burn'],
+  [2087, 'Releasing Starlink satellites', 'A slot in the side of Starship opens and satellites slide out one by one. People call it the "Pez dispenser".', 'Payload door open… deploy sequence'],
+  [4510, 'All satellites out', 'All 24 Starlink V3 satellites are out. Three of them have cameras to photograph Starship\'s heat shield.', 'Deploy complete'],
+  [5400, 'A long cruise', 'Starship circles Earth about every 90 minutes for the next ~20 hours. SpaceX may stop the live stream and come back before the return. Check the tracker!', ''],
+  [77727, 'Deorbit burn: heading home', 'Starship fires its engines to slow down a little, so it drops back into the atmosphere over the Pacific and glides toward Texas.', 'Deorbit burn'],
+  [79801, 'Reentry: the fiery part', 'Starship hits the air at about 27,000 km/h. Air in front of it gets so hot it glows pink and orange (plasma). The black tiles protect it.', 'Entry interface… plasma'],
+  [80947, 'Slower than sound', 'Starship falls belly-first like a skydiver, steering with its four flaps.', 'Transonic… subsonic'],
+  [81111, 'The flip!', 'Starship relights its engines and swings upright in seconds, called the "flip maneuver". It then flies to the tower.', 'Landing burn… flip'],
+  [CATCH, 'SHIP CATCH ATTEMPT', 'The chopsticks try to catch Starship after nearly a day in space. If this works, it is the first time both stages of an orbital rocket come home. Look now!', 'The tower has caught Starship!']
+];
+const GLOSS = [
+  ['Nominal', 'Everything is going as planned. Good news.'], ['Off-nominal', 'Something did not go as planned. Not always bad, but worth watching.'],
+  ['T-minus / T-plus', 'Time before (T−) or after (T+) liftoff.'], ['Hold', 'The countdown is paused, often to fix a small problem.'],
+  ['Scrub', 'They cancelled today\'s launch attempt. They will try another day.'], ['Abort', 'A safety system stopped part of the flight on purpose.'],
+  ['Prop load', 'Filling the rocket with propellant (its fuel and oxygen).'], ['LOX', 'Liquid oxygen. Engines need it to burn the methane.'],
+  ['Methalox', 'Methane + liquid oxygen, the propellant Starship uses.'], ['Raptor', 'The name of SpaceX\'s engine. Raptor 3 is the newest one.'],
+  ['RVac', 'Raptor Vacuum: a Raptor with a huge bell built to work in space.'], ['Max-Q', 'The moment the air pushes hardest on the rocket.'],
+  ['MECO', 'Main Engine CutOff: the booster\'s engines switch off.'], ['SECO', 'Second Engine CutOff: Starship\'s engines switch off.'],
+  ['Hot staging', 'Starship lights its engines before letting go of the booster.'], ['Stage sep', 'Stage separation: the booster and Starship split apart.'],
+  ['Boostback', 'The booster turns and fires engines to fly back to the launch site.'], ['Go for catch', 'The team agreed the booster is healthy enough to try a tower catch.'],
+  ['Chopsticks', 'The two giant arms on the tower that catch the rockets. Also called Mechazilla.'], ['Landing burn', 'Engines restart to slow down right before landing.'],
+  ['Divert', 'The booster is sent to land in the ocean instead of the tower.'], ['RUD', 'Rapid Unscheduled Disassembly: SpaceX\'s joke for "it blew up".'],
+  ['Orbit insertion', 'Reaching a speed and height where Starship keeps falling around Earth instead of back to it.'], ['Deorbit burn', 'An engine burn that slows the ship so it drops back down.'],
+  ['Entry interface', 'The moment Starship hits the thick part of the atmosphere, about 100 km up.'], ['Plasma', 'Super-heated glowing air around the ship during reentry.'],
+  ['Heat shield / tiles', 'Black hexagon tiles that protect Starship from reentry heat.'], ['Flaps', 'Four fins that steer Starship as it falls.'],
+  ['Flip maneuver', 'Starship swings from belly-down to upright just before landing.'], ['Telemetry', 'Live data the rocket sends down: speed, height, engine status.'],
+  ['GSE', 'Ground Support Equipment: the pumps, pipes and tanks on the pad that fuel the rocket.'], ['LOS / AOS', 'Loss / acquisition of signal: the video or data drops out or comes back.'], ['Pez dispenser', 'The slot satellites slide out of, one at a time.'],
+  ['Block 3 / V3', 'The third, newest and biggest version of Starship and Super Heavy.'], ['Full reuse', 'Getting every part back to fly again, like an airplane. Today\'s goal.']
+];
+
+/* ================= helpers ================= */
+const $ = id => document.getElementById(id);
+const pad = n => String(Math.floor(n)).padStart(2, '0');
+const hms = s => { s = Math.abs(s); return pad(s / 3600) + ':' + pad(s % 3600 / 60) + ':' + pad(s % 60); };
+const D2R = Math.PI / 180, R_E = 6371, OMEGA = 7.2921159e-5;
+const fmtTime = ms => new Date(ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' });
+const fmtDay = ms => new Date(ms).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
+let store = {}; try { store = JSON.parse(localStorage.getItem('f16') || '{}'); } catch (e) {}
+const save = () => { try { localStorage.setItem('f16', JSON.stringify(store)); } catch (e) {} };
+let mph = !!store.mph, sound = false;
+if (store.t0 && store.t0 > Date.parse('2026-12-20T20:00:00Z')) T0 = store.t0;
+const spd = k => mph ? Math.round(k * 0.621371).toLocaleString() : Math.round(k).toLocaleString();
+const spdU = () => mph ? 'mph' : 'km/h';
+const dist = k => mph ? Math.round(k * 0.621371).toLocaleString() + ' mi' : Math.round(k).toLocaleString() + ' km';
+const altU = k => mph ? (k * 0.621371).toFixed(1) + ' mi' : k.toFixed(1) + ' km';
+function toast(msg, ms = 2800) { const t = $('toast'); t.innerHTML = msg; t.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), ms); }
+const lerpTable = (tab, t) => { if (t <= tab[0][0]) return tab[0].slice(1); for (let i = 1; i < tab.length; i++) if (t <= tab[i][0]) { const [a, ...A] = tab[i - 1], [b, ...B] = tab[i], f = (t - a) / (b - a); return A.map((v, j) => v + (B[j] - v) * f); } return tab[tab.length - 1].slice(1); };
+
+/* ================= flight model ================= */
+// [t, speed km/h, altitude km]
+const SHIP = [[0,0,0],[58,1550,12],[138,5700,64],[200,7100,96],[300,10800,140],[400,16500,168],[488,26600,186],[1556,26900,215],[1576,27880,275],[79801,27500,120],[80400,21000,72],[80800,6000,34],[80947,1240,16],[80987,900,11],[81111,350,.6],[CATCH,0,.12],[CATCH+60,0,.12]];
+const BOOST = [[0,0,0],[58,1550,12],[138,5700,64],[145,5650,67],[182,1900,84],[230,1500,96],[330,3600,40],[364,4100,9],[380,900,1.2],[389,0,.15],[400,0,.15]];
+const shipAt = t => t < 0 ? [0, 0] : lerpTable(SHIP, t);
+const boostAt = t => t < 0 || t > 389 ? [0, t > 389 ? .15 : 0] : lerpTable(BOOST, t);
+
+// ground track: integrate angular travel, then scale orbit phase so the ship ends over Starbase at catch
+const SB = { lat: 25.997, lon: -97.157 }, INC = 26.4 * D2R;
+const u0 = Math.PI - Math.asin(Math.sin(SB.lat * D2R) / Math.sin(INC));
+const uR = Math.asin(Math.sin(SB.lat * D2R) / Math.sin(INC));
+const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+const lam = u => { const w = wrap(u); return Math.atan2(Math.cos(INC) * Math.sin(w), Math.cos(w)) + (u - w); };
+const N = CATCH + 1, cum = new Float64Array(N + 1), distC = new Float64Array(N + 1);
+let natOrbit = 0, natOther = 0;
+const rate = t => { const [v, h] = shipAt(t); return v / 3600 / (R_E + h); };
+for (let t = 0; t < N; t++) { const r = rate(t); if (t >= 1576 && t < 79801) natOrbit += r; else natOther += r; }
+const need = (uR + 2 * Math.PI * 15) - u0;
+const kScale = (need - natOther) / natOrbit;
+for (let t = 0; t < N; t++) { const r = rate(t) * (t >= 1576 && t < 79801 ? kScale : 1); cum[t + 1] = cum[t] + r; distC[t + 1] = distC[t] + shipAt(t)[0] / 3600; }
+const lon0 = SB.lon * D2R - lam(u0);
+const lonResid = wrap(SB.lon * D2R - (lon0 + lam(u0 + cum[CATCH]) - OMEGA * CATCH));
+function posAt(t) {
+  if (t <= 0) return [SB.lon, SB.lat];
+  t = Math.min(t, CATCH);
+  const i = Math.floor(t), f = t - i, c = cum[i] + (cum[i + 1] - cum[i]) * f, u = u0 + c;
+  const lat = Math.asin(Math.sin(INC) * Math.sin(u)) / D2R;
+  let lon = (lon0 + lam(u) - OMEGA * t + lonResid * t / CATCH) / D2R;
+  lon = ((lon + 540) % 360) - 180;
+  return [lon, lat];
+}
+const orbitNo = t => t < 1576 ? 0 : Math.min(15, Math.floor(cum[Math.min(Math.floor(t), CATCH)] / (2 * Math.PI)) + 1);
+
+// sun
+function subsolar(ms) {
+  const d = (ms - Date.UTC(2000, 0, 1, 12)) / 864e5, g = (357.529 + .98560028 * d) * D2R, q = 280.459 + .98564736 * d;
+  const L = (q + 1.915 * Math.sin(g) + .02 * Math.sin(2 * g)) * D2R, e = (23.439 - 3.6e-7 * d) * D2R;
+  const dec = Math.asin(Math.sin(e) * Math.sin(L)), ra = Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L));
+  const gmst = ((18.697374558 + 24.06570982441908 * d) % 24) * 15 * D2R;
+  return [((ra - gmst) / D2R + 540) % 360 - 180, dec / D2R];
+}
+const lit = (t) => { const p = posAt(t), s = subsolar(T0 + t * 1000); return d3.geoDistance(p, s) < (90 + 16.6) * D2R; };
+let riseTab = null;
+function buildRise() { riseTab = []; let prev = lit(1576), n = 0; for (let t = 1576; t <= 79801; t += 30) { const l = lit(t); if (l && !prev) n++; riseTab.push(n); prev = l; } }
+const risesAt = t => t < 1576 || !riseTab ? 0 : riseTab[Math.min(riseTab.length - 1, Math.floor((t - 1576) / 30))];
+function nextPass(t) { for (let x = Math.max(t, 1576) + 600; x <= CATCH; x += 30) if (d3.geoDistance(posAt(x), [SB.lon, SB.lat]) < 12 * D2R) return x; return null; }
+
+/* ================= time source ================= */
+let simOn = false, simT = -3600, simSpeed = 0;
+const missionT = () => simOn ? simT : (Date.now() - T0) / 1000;
+
+/* ================= timeline UI ================= */
+const tl = $('tl');
+const evPos = i => (i / (EV.length - 1)) * 100;
+tl.insertAdjacentHTML('beforeend', EV.map(([n, s], i) => `<div class="ev" style="left:${evPos(i)}%"><div class="lbl">${n}</div><div class="pt"></div><div class="t">${s < 3600 ? 'T+' + pad(s / 60) + ':' + pad(s % 60) : 'T+' + hms(s)}</div></div>`).join(''));
+const evEls = [...tl.querySelectorAll('.ev')];
+function tlPct(t) { if (t <= 0) return 0; for (let i = 1; i < EV.length; i++) if (t < EV[i][1]) return evPos(i - 1) + (evPos(i) - evPos(i - 1)) * (t - EV[i - 1][1]) / (EV[i][1] - EV[i - 1][1]); return 100; }
+let lastNext = -1;
+
+/* ================= gauges & engines ================= */
+function gauge(el, label) {
+  el.innerHTML = `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="3" stroke-dasharray="197.9 263.9" transform="rotate(135 50 50)"/><circle class="arc" cx="50" cy="50" r="42" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="0 263.9" transform="rotate(135 50 50)"/></svg><div class="v"><b>0</b><span>${label}</span></div>`;
+  return { arc: el.querySelector('.arc'), b: el.querySelector('b'), s: el.querySelector('span') };
+}
+const G = { bs: gauge($('gBs'), 'km/h'), ba: gauge($('gBa'), 'km'), ss: gauge($('gSs'), 'km/h'), sa: gauge($('gSa'), 'km') };
+function setG(g, val, max, txt, unit) { g.arc.setAttribute('stroke-dasharray', `${Math.min(1, val / max) * 197.9} 263.9`); g.b.textContent = txt; if (unit) g.s.textContent = unit; }
+// booster: 3 center, 10 inner ring, 20 outer
+const bE = [[0, 0, 3, 7], [10, 0, 11, 16], [20, 0, 22, 39]]; let bHtml = '', bIdx = [];
+[[3, 6, 0], [10, 20, 90 / 10], [20, 38, 0]].forEach(([n, r, off], ring) => { for (let i = 0; i < n; i++) { const a = (i / n) * 2 * Math.PI + off * D2R + (ring === 0 ? Math.PI / 2 : 0); bHtml += `<circle class="eng" data-r="${ring}" cx="${(r * Math.cos(a)).toFixed(2)}" cy="${(r * Math.sin(a)).toFixed(2)}" r="${ring === 2 ? 4.6 : 4.4}"/>`; } });
+$('bEng').innerHTML = `<circle r="47" fill="none" stroke="rgba(255,255,255,.2)"/>` + bHtml;
+let sHtml = `<circle r="47" fill="none" stroke="rgba(255,255,255,.2)"/>`;
+for (let i = 0; i < 3; i++) { const a = i * 120 * D2R - Math.PI / 2; sHtml += `<circle class="eng" data-r="0" cx="${(12 * Math.cos(a)).toFixed(2)}" cy="${(12 * Math.sin(a)).toFixed(2)}" r="8"/>`; }
+for (let i = 0; i < 3; i++) { const a = i * 120 * D2R + Math.PI / 2; sHtml += `<circle class="eng" data-r="1" cx="${(30 * Math.cos(a)).toFixed(2)}" cy="${(30 * Math.sin(a)).toFixed(2)}" r="13"/>`; }
+$('sEng').innerHTML = sHtml;
+const bEngs = [...$('bEng').querySelectorAll('.eng')], sEngs = [...$('sEng').querySelectorAll('.eng')];
+function lightB(rings) { bEngs.forEach(e => e.classList.toggle('lit', rings.includes(+e.dataset.r))); }
+function lightS(rings) { sEngs.forEach(e => e.classList.toggle('lit', rings.includes(+e.dataset.r))); }
+
+function vehicleState(t) {
+  let b = ['On pad', ''], s = ['On pad', ''], br = [], sr = [];
+  if (t >= -3 && t < 138) { br = [0, 1, 2]; b = ['Ascent burn', 'burn']; s = ['Riding up', '']; }
+  if (t >= 138) { b = ['Coasting', '']; }
+  if (t >= 140 && t < 488) { sr = [0, 1]; s = ['Ascent burn', 'burn']; }
+  if (t >= 145 && t < 182) { br = [0, 1]; b = ['Boostback', 'burn']; }
+  if (t >= 182 && t < 364) b = ['Returning', ''];
+  if (t >= 364 && t < 389) { br = t < 376 ? [0, 1] : [0]; b = ['Landing burn', 'burn']; }
+  if (t >= 389) b = ['Caught ✓', 'good'];
+  if (t >= 488) s = ['Coasting', ''];
+  if (t >= 1556 && t < 1576) { sr = [1]; s = ['Orbit raise', 'burn']; }
+  if (t >= 1576) s = ['In orbit', 'good'];
+  if (t >= 2087 && t < 4510) s = ['Deploying Starlink', 'good'];
+  if (t >= 77727 && t < 77737) { sr = [0]; s = ['Deorbit burn', 'burn']; }
+  if (t >= 77737) s = ['Heading home', ''];
+  if (t >= 79801) s = ['Reentry', 'burn'];
+  if (t >= 81111 && t < CATCH) { sr = [0]; s = ['Landing burn', 'burn']; }
+  if (t >= CATCH) s = ['Caught ✓', 'good'];
+  return { b, s, br, sr };
+}
+function phaseText(t) {
+  if (t < -1800) return 'Standing by for webcast';
+  if (t < -600) return 'Webcast live · Propellant loading';
+  if (t < -60) return 'Terminal count';
+  if (t < 0) return 'Startup';
+  for (let i = EV.length - 1; i >= 0; i--) if (t >= EV[i][1]) {
+    if (t >= CATCH) return 'Mission complete · both stages home';
+    if (t > 4510 && t < 77727) return 'Coasting in orbit · orbit ' + orbitNo(t) + ' of 15';
+    return EV[i][0] + (i < EV.length - 1 ? ' · next: ' + EV[i + 1][0] : '');
+  }
+  return '';
+}
+
+/* ================= stars ================= */
+const sc = $('stars'), sctx = sc.getContext('2d'); let starsArr = [];
+function sizeStars() { sc.width = sc.clientWidth * devicePixelRatio; sc.height = sc.clientHeight * devicePixelRatio; starsArr = Array.from({ length: 260 }, () => [Math.random() * sc.width, Math.random() * sc.height, Math.random() * 1.3 + .2, Math.random()]); }
+const roStars = new ResizeObserver(sizeStars); roStars.observe(sc);
+let warp = 0;
+function drawStars(now) {
+  sctx.clearRect(0, 0, sc.width, sc.height);
+  const g = sctx.createRadialGradient(sc.width * .7, sc.height * 1.1, 0, sc.width * .7, sc.height * 1.1, sc.height * .9);
+  g.addColorStop(0, document.body.classList.contains('mars') ? 'rgba(200,70,30,.28)' : 'rgba(90,120,170,.16)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  sctx.fillStyle = g; sctx.fillRect(0, 0, sc.width, sc.height);
+  for (const s of starsArr) {
+    if (warp) { s[1] += s[2] * 14 * warp; if (s[1] > sc.height) s[1] = 0; }
+    sctx.fillStyle = `rgba(255,255,255,${.35 + .65 * Math.abs(Math.sin(now / 1400 + s[3] * 9))})`;
+    sctx.fillRect(s[0], s[1], s[2] * devicePixelRatio, (warp ? 8 * warp : 1) * s[2] * devicePixelRatio);
+  }
+}
+
+/* tower lattice */
+let lat = ''; for (let y = 20; y < 700; y += 34) lat += `M182 ${y} L216 ${y + 34} M216 ${y} L182 ${y + 34} `; $('lattice').setAttribute('d', lat);
+
+/* ================= map ================= */
+const mc = $('map'), mctx = mc.getContext('2d');
+let land = null, globe = false, rot = [97, -20], dragging = false;
+const proj = { flat: d3.geoEquirectangular(), globe: d3.geoOrthographic().clipAngle(90) };
+fetch('https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/land-110m.json').then(r => r.json()).then(w => { land = topojson.feature(w, w.objects.land); }).catch(() => {});
+function sizeMap() { mc.width = mc.clientWidth * devicePixelRatio; mc.height = mc.clientHeight * devicePixelRatio; }
+const roMap = new ResizeObserver(sizeMap); roMap.observe(mc);
+const trackCache = {};
+function trackLine(a, b, step) { const k = a + '|' + b + '|' + step; if (trackCache[k]) return trackCache[k]; const c = []; for (let t = a; t <= b; t += step) c.push(posAt(t)); return (trackCache[k] = { type: 'LineString', coordinates: c }); }
+function drawMap(t) {
+  const W = mc.width, H = mc.height; if (!W) return;
+  const p = globe ? proj.globe : proj.flat;
+  if (globe) { p.scale(Math.min(W, H) * .46).translate([W / 2, H / 2]).rotate([rot[0], rot[1]]); }
+  else p.fitSize([W, H], { type: 'Sphere' });
+  const path = d3.geoPath(p, mctx);
+  mctx.clearRect(0, 0, W, H);
+  mctx.beginPath(); path({ type: 'Sphere' }); mctx.fillStyle = '#05070b'; mctx.fill();
+  if (globe) { mctx.strokeStyle = 'rgba(255,255,255,.3)'; mctx.lineWidth = devicePixelRatio; mctx.stroke(); }
+  mctx.beginPath(); path(d3.geoGraticule10()); mctx.strokeStyle = 'rgba(255,255,255,.06)'; mctx.lineWidth = devicePixelRatio; mctx.stroke();
+  if (land) { mctx.beginPath(); path(land); mctx.fillStyle = document.body.classList.contains('mars') ? '#3a1a10' : '#1d2129'; mctx.fill(); mctx.strokeStyle = 'rgba(255,255,255,.22)'; mctx.lineWidth = .6 * devicePixelRatio; mctx.stroke(); }
+  // night
+  const ss = subsolar(T0 + Math.max(t, -3600) * 1000);
+  mctx.beginPath(); path(d3.geoCircle().center([ss[0] + 180, -ss[1]]).radius(90)()); mctx.fillStyle = 'rgba(0,0,0,.5)'; mctx.fill();
+  // tracks
+  const tt = Math.max(0, Math.min(t, CATCH));
+  mctx.setLineDash([4 * devicePixelRatio, 5 * devicePixelRatio]); mctx.beginPath(); path(trackLine(Math.floor(tt / 60) * 60, Math.min(CATCH, Math.floor(tt / 60) * 60 + 3 * 5400), 60)); mctx.strokeStyle = 'rgba(255,255,255,.35)'; mctx.lineWidth = devicePixelRatio; mctx.stroke();
+  mctx.setLineDash([]);
+  if (tt > 0) { mctx.beginPath(); path(trackLine(Math.max(0, Math.floor(tt / 60) * 60 - 5400), Math.floor(tt / 60) * 60, 30)); mctx.strokeStyle = 'rgba(255,255,255,.9)'; mctx.lineWidth = 1.6 * devicePixelRatio; mctx.stroke(); }
+  // starbase
+  const sb = p([SB.lon, SB.lat]); const sbVis = !globe || d3.geoDistance([SB.lon, SB.lat], [-rot[0], -rot[1]]) < Math.PI / 2;
+  if (sb && sbVis) { mctx.fillStyle = '#fff'; mctx.fillRect(sb[0] - 3 * devicePixelRatio, sb[1] - 3 * devicePixelRatio, 6 * devicePixelRatio, 6 * devicePixelRatio); mctx.font = `${600} ${11 * devicePixelRatio}px Barlow`; mctx.fillText('STARBASE', sb[0] + 8 * devicePixelRatio, sb[1] + 4 * devicePixelRatio); }
+  // ship
+  const sp = posAt(tt), xy = p(sp), vis = !globe || d3.geoDistance(sp, [-rot[0], -rot[1]]) < Math.PI / 2;
+  if (xy && vis) {
+    const pulse = (Math.sin(performance.now() / 300) + 1) / 2;
+    mctx.beginPath(); mctx.arc(xy[0], xy[1], (10 + pulse * 10) * devicePixelRatio, 0, 7); mctx.fillStyle = `rgba(255,138,61,${.35 - pulse * .3})`; mctx.fill();
+    mctx.beginPath(); mctx.arc(xy[0], xy[1], 5 * devicePixelRatio, 0, 7); mctx.fillStyle = '#ff8a3d'; mctx.fill(); mctx.strokeStyle = '#fff'; mctx.lineWidth = 1.5 * devicePixelRatio; mctx.stroke();
+    mctx.fillStyle = '#fff'; mctx.font = `600 ${12 * devicePixelRatio}px Barlow`; mctx.fillText(t <= 0 ? 'S43 · ON PAD' : 'S43', xy[0] + 10 * devicePixelRatio, xy[1] - 10 * devicePixelRatio);
+  }
+  if (starman.on) { const a = performance.now() / 4000, sxy = p([((a * 50) % 360) - 180, 35 * Math.sin(a)]); if (sxy) { mctx.font = `${20 * devicePixelRatio}px serif`; mctx.fillText('🚗', sxy[0], sxy[1]); mctx.font = `600 ${10 * devicePixelRatio}px Barlow`; mctx.fillStyle = '#ffd34d'; mctx.fillText("DON'T PANIC", sxy[0] - 10, sxy[1] + 16 * devicePixelRatio); } }
+}
+mc.addEventListener('pointerdown', e => { if (!globe) return; dragging = true; follow = false; mc.setPointerCapture(e.pointerId); });
+mc.addEventListener('pointermove', e => { if (!dragging) return; rot[0] += e.movementX * .4; rot[1] = Math.max(-80, Math.min(80, rot[1] - e.movementY * .4)); });
+mc.addEventListener('pointerup', () => dragging = false);
+let follow = true;
+$('flatBtn').onclick = () => { globe = false; $('flatBtn').classList.add('on'); $('globeBtn').classList.remove('on'); };
+$('globeBtn').onclick = () => { globe = true; follow = true; $('globeBtn').classList.add('on'); $('flatBtn').classList.remove('on'); };
+const starman = { on: false };
+
+/* ================= livestream ================= */
+let vids = {}; // key -> {id, live, title, type} from Launch Library
+let player = null, curStream = -1, autoDir = store.autoDir !== false, started = false, checkTimer = null, wantSound = false;
+const liveState = {}; // key -> {live:bool, at:ms}
+function markLive(k, live) { liveState[k] = { live, at: Date.now() }; drawTabs(); }
+function knownOff(k) { const s = liveState[k]; return s && !s.live && Date.now() - s.at < 12 * 60 * 1000; }
+function drawTabs() {
+  $('tabs').innerHTML = STREAMS.map(([n, , k], i) => `<button data-i="${i}" class="${i === curStream ? 'on' : ''}"><span class="lv ${liveState[k]?.live || (vids[k]?.live && !knownOff(k)) ? 'live' : knownOff(k) ? 'off' : ''}"></span>${n}</button>`).join('') + `<a href="https://x.com/SpaceX" target="_blank" rel="noopener">SpaceX on X ↗</a><a href="https://www.spacex.com/launches/starship-flight-16" target="_blank" rel="noopener">SpaceX.com ↗</a>`;
+}
+function loadStream(i, why) {
+  started = true; curStream = i; const [n, id, k] = STREAMS[i];
+  const v = vids[k], q = `autoplay=1&mute=1&playsinline=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
+  const src = v ? `https://www.youtube.com/embed/${v.id}?${q}` : `https://www.youtube.com/embed/live_stream?channel=${id}&${q}`;
+  $('screen').innerHTML = `<iframe id="ytf" src="${src}" title="${n} livestream" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+  player = null; clearTimeout(checkTimer);
+  if (window.YT && YT.Player) {
+    player = new YT.Player('ytf', { events: {
+      onReady: () => { if (wantSound) { player.unMute(); player.setVolume(100); } },
+      onStateChange: e => { if (e.data === 1) { clearTimeout(checkTimer); markLive(k, true); } },
+      onError: () => { markLive(k, false); if (autoDir) direct(true); }
+    } });
+    // a live channel starts playing within a few seconds; if it doesn't, it isn't live right now
+    // playing = live; YouTube says unplayable = not live. If it is playable but autoplay was blocked (low-power mode), keep it.
+    checkTimer = setTimeout(() => { const st = player?.getPlayerState?.(), d = player?.getVideoData?.() || {}; if (st === 1 || st === 3 || d.isLive) markLive(k, true); else if (d.isPlayable === false || d.errorCode || !d.video_id || d.video_id === 'live_stream') { markLive(k, false); if (autoDir) direct(true); } }, 9000);
+  }
+  setText('dirWhy', why || (autoDir ? '' : 'You picked ' + n + '. Turn Auto on to let the director choose.'));
+  drawTabs();
+}
+window.f16debug = () => ({ stream: STREAMS[curStream]?.[0], state: player?.getPlayerState?.(), data: player?.getVideoData?.(), liveState });
+let lastDirPhase = -1;
+function direct(force) {
+  const t = missionT(), ph = DIRECTOR.findIndex(d => t >= d[0] && t < d[1]), d = DIRECTOR[ph];
+  if (!force && ph === lastDirPhase && curStream >= 0) return;
+  lastDirPhase = ph;
+  const llLive = d[2].filter(k => vids[k]?.live && !knownOff(k));
+  let pick = llLive[0] || d[2].find(k => !knownOff(k) && !(vids[k] && vids[k].live === false && Object.values(vids).some(x => x.live)));
+  let note = d[3];
+  if (llLive[0] && llLive[0] !== d[2][0]) note = d[3] + ' Right now ' + STREAMS.find(s => s[2] === llLive[0])[0] + ' is the best one that\'s live.';
+  if (!pick) { pick = d[2][0]; Object.keys(liveState).forEach(k => delete liveState[k]); note = 'Nobody is live right now. Holding on the best channel until coverage starts.'; }
+  else if (pick !== d[2][0] && !llLive[0]) note = STREAMS.find(s => s[2] === d[2][0])[0] + ' isn\'t live right now, so switching to ' + STREAMS.find(s => s[2] === pick)[0] + '.';
+  const i = STREAMS.findIndex(s => s[2] === pick);
+  if (i !== curStream || force) loadStream(i, note); else setText('dirWhy', note);
+}
+function setAuto(on) { autoDir = on; store.autoDir = on; save(); $('dirBtn').textContent = on ? 'Auto on' : 'Auto off'; $('dirBtn').classList.toggle('on', on); if (on) { lastDirPhase = -1; direct(true); } }
+$('dirBtn').onclick = () => setAuto(!autoDir);
+$('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { setAuto(false); loadStream(+b.dataset.i); } });
+$('loadDefault').onclick = () => { setAuto(true); };
+$('dirBtn').textContent = autoDir ? 'Auto on' : 'Auto off'; $('dirBtn').classList.toggle('on', autoDir);
+drawTabs();
+// every 10 minutes, retry the preferred feed in case it went live
+setInterval(() => { if (started && autoDir) { lastDirPhase = -1; direct(); } }, 10 * 60 * 1000);
+
+/* ================= facts ================= */
+let fi = 0;
+function showFact(i) { fi = (i + FACTS.length) % FACTS.length; const f = $('factBig'); f.style.opacity = 0; setTimeout(() => { f.innerHTML = FACTS[fi]; f.style.opacity = 1; }, 250); $('factN').textContent = (fi + 1) + ' / ' + FACTS.length; }
+$('prevF').onclick = () => { showFact(fi - 1); resetFactTimer(); }; $('nextF').onclick = () => { showFact(fi + 1); resetFactTimer(); };
+let factTimer; const resetFactTimer = () => { clearInterval(factTimer); factTimer = setInterval(() => showFact(fi + 1), 9000); };
+showFact(0); resetFactTimer();
+let ti = 0; const tick = $('ticker');
+function ticker() { if (missionT() > -1800) return; tick.style.opacity = 0; setTimeout(() => { tick.innerHTML = FACTS[ti = (ti + 1) % FACTS.length].replace(/<\/?em>/g, m => m === '<em>' ? '<b>' : '</b>'); tick.style.opacity = 1; }, 400); }
+tick.innerHTML = FACTS[0].replace(/<em>/g, '<b>').replace(/<\/em>/g, '</b>'); setInterval(ticker, 7000);
+
+/* ================= audio ================= */
+let actx;
+function beep(f = 880, d = .12, type = 'sine', vol = .15) { if (!sound) return; try { actx = actx || new AudioContext(); const o = actx.createOscillator(), g = actx.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(vol, actx.currentTime); g.gain.exponentialRampToValueAtTime(.001, actx.currentTime + d); o.connect(g).connect(actx.destination); o.start(); o.stop(actx.currentTime + d); } catch (e) {} }
+function rumble() { if (!sound) return; try { actx = actx || new AudioContext(); const len = actx.sampleRate * 4, buf = actx.createBuffer(1, len, actx.sampleRate), d = buf.getChannelData(0); let l = 0; for (let i = 0; i < len; i++) { l = (l + .02 * (Math.random() * 2 - 1)) / 1.02; d[i] = l * 3.5 * Math.min(1, i / 8000) * (1 - i / len); } const s = actx.createBufferSource(); s.buffer = buf; s.connect(actx.destination); s.start(); } catch (e) {} }
+$('soundBtn').onclick = () => { sound = !sound; $('soundBtn').textContent = sound ? 'Sound on' : 'Sound off'; $('soundBtn').classList.toggle('on', sound); if (sound) beep(660, .1); };
+$('unitBtn').onclick = () => { mph = !mph; store.mph = mph; save(); $('unitBtn').textContent = spdU(); };
+$('unitBtn').textContent = spdU();
+
+/* ================= notifications ================= */
+let notifyOn = false; const fired = new Set();
+$('notifyBtn').onclick = async () => {
+  if (!('Notification' in window)) return toast('Alerts are not supported here');
+  const p = await Notification.requestPermission();
+  notifyOn = p === 'granted'; $('notifyBtn').classList.toggle('on', notifyOn);
+  toast(notifyOn ? 'Alerts on: webcast, liftoff, catches' : 'Alerts blocked by the browser');
+};
+const ALERTS = [[-1800, 'Webcast starting', 'Flight 16 coverage begins in about 30 minutes before liftoff.'], [-600, 'T−10 minutes', 'Starship Flight 16 lifts off in 10 minutes.'], [0, 'LIFTOFF', 'Starship Flight 16 has cleared the tower.'], [330, 'Booster catch in 60 seconds', 'Look at the tower on the livestream now!'], [389, 'Booster catch', 'Super Heavy B23 should be in the chopsticks now.'], [CATCH - 300, 'Ship catch in 5 minutes', 'Get to the livestream: Starship is coming home.'], [CATCH - 60, 'Ship catch in 60 seconds', 'Watch the tower now!'], [1576, 'Starship in orbit', 'S43 begins about 22 hours in space.'], [77727, 'Deorbit burn', 'S43 is heading home. Catch in about 56 minutes.'], [CATCH, 'Ship catch', 'Starship should be back at Starbase.']];
+
+/* ================= main loop ================= */
+let lastSec = null, launched = false;
+function setText(id, v) { const e = $(id); if (e.textContent !== v) e.textContent = v; }
+function update() {
+  const t = missionT(), sec = Math.floor(t);
+  // clock
+  const clk = t < 0 ? `<span class="sign">T−</span>${hms(Math.ceil(-t))}` : `<span class="sign">T+</span>${hms(t)}`;
+  if ($('clock').innerHTML !== clk) $('clock').innerHTML = clk;
+  setText('clockLabel', t < 0 ? 'Countdown to liftoff' : t < CATCH ? 'Mission elapsed time' : 'Mission complete');
+  setText('phaseLine', /Hold/i.test(curStatus) && t < 0 ? 'Countdown on hold' : phaseText(t));
+  setText('elapsed', t < 0 ? '00:00:00' : hms(Math.min(t, CATCH)));
+  setText('remain', t < 0 ? hms(CATCH - t) : hms(Math.max(0, CATCH - t)));
+  $('mbar').style.width = Math.max(0, Math.min(100, t / CATCH * 100)) + '%';
+  // timeline
+  const pc = tlPct(t); $('tlFill').style.width = pc + '%'; $('tlNow').style.left = pc + '%';
+  let next = EV.findIndex(e => e[1] > t);
+  evEls.forEach((e, i) => { e.classList.toggle('done', t >= EV[i][1]); e.classList.toggle('next', i === next); });
+  if (next !== lastNext) { lastNext = next; const el = evEls[next < 0 ? EV.length - 1 : next], sc2 = $('tlScroll'); sc2.scrollTo({ left: el.offsetLeft - sc2.clientWidth / 2, behavior: 'smooth' }); }
+  // vehicles
+  const vs = vehicleState(t), [bv, ba] = boostAt(t), [sv, sa] = shipAt(t);
+  $('bSt').textContent = vs.b[0]; $('bSt').className = 'st ' + vs.b[1];
+  $('sSt').textContent = vs.s[0]; $('sSt').className = 'st ' + vs.s[1];
+  lightB(vs.br); lightS(vs.sr);
+  setG(G.bs, bv, 6000, spd(bv), spdU()); setG(G.ba, ba, 100, (mph ? ba * .621371 : ba).toFixed(ba < 10 ? 1 : 0), mph ? 'mi' : 'km');
+  setG(G.ss, sv, 28000, spd(sv), spdU()); setG(G.sa, sa, 300, (mph ? sa * .621371 : sa).toFixed(sa < 10 ? 1 : 0), mph ? 'mi' : 'km');
+  // hero rocket
+  const box = $('stackBox');
+  if (t >= 0 && t < 30) { box.classList.add('launching'); $('rocket').style.transform = `translateY(${-Math.pow(t, 2) * 3}px)`; }
+  else if (t >= 30 && t < CATCH) { box.classList.add('launching'); $('rocket').style.transform = 'translateY(-1400px)'; }
+  else { box.classList.remove('launching'); $('rocket').style.transform = t >= CATCH ? 'translateY(-60px)' : ''; }
+  // tracker stats (1 Hz)
+  if (sec !== lastSec) {
+    lastSec = sec;
+    if (t > -1800) { const c = feedAt(t)[0]; if (c) { const h = '<b>' + esc(c.title) + '.</b> ' + esc(c.text); if (tick.innerHTML !== h) tick.innerHTML = h; } }
+    const p = posAt(t);
+    setText('sLat', Math.abs(p[1]).toFixed(2) + '° ' + (p[1] >= 0 ? 'N' : 'S'));
+    setText('sLon', Math.abs(p[0]).toFixed(2) + '° ' + (p[0] >= 0 ? 'E' : 'W'));
+    setText('sAlt', altU(sa)); setText('sSpd', spd(sv) + ' ' + spdU());
+    setText('sOrb', t < 1576 ? (t < 0 ? 'Not yet' : 'Ascent') : t >= CATCH ? '15 / 15' : orbitNo(t) + ' / 15');
+    setText('sSun', t <= 0 ? '—' : t >= 79801 ? (lit(Math.min(t, CATCH)) ? 'Daylight' : 'Night') : lit(t) ? 'Daylight ☀' : 'Night ☾');
+    setText('sRise', String(risesAt(t)));
+    setText('sDist', dist(t <= 0 ? 0 : distC[Math.min(Math.floor(t), CATCH)]));
+    const np = t < CATCH ? nextPass(Math.max(t, 0)) : null;
+    setText('sPass', t >= CATCH ? 'Home' : np ? 'T+' + hms(np) : '—');
+    setText('mapTag', t <= 0 ? 'Planned ground track' : t >= CATCH ? 'Mission complete' : t < 1576 ? 'Ascent · modeled position' : 'Live modeled position');
+    // live facts
+    if (t < 0) { setText('lfSun', Math.round(-t * 29.78).toLocaleString() + ' km'); setText('lfLaps', (-t / 5395).toFixed(1)); }
+    else { setText('lfSun', 'Liftoff!'); setText('lfLaps', String(orbitNo(t))); }
+    const here = Math.floor((performance.now()) / 1000); setText('lfHere', here < 60 ? here + ' s' : Math.floor(here / 60) + ' min'); setText('lfHereKm', Math.round(here * 7.744).toLocaleString());
+    updateFeed(t); updateCatches(t); perSecond(t);
+    // sounds + alerts
+    if (t < 0 && t > -10.5) beep(t > -1.5 ? 1320 : 880);
+    if (sec === 0 && !launched) { launched = true; rumble(); document.body.classList.add('shake'); setTimeout(() => document.body.classList.remove('shake'), 3000); toast('LIFTOFF · Starship Flight 16', 4000); }
+    if (t < 0) launched = false;
+    for (const [at, ttl, body] of ALERTS) if (!simOn && sec >= at && sec < at + 5 && !fired.has(at)) { fired.add(at); if (at > 0) toast(ttl, 4000); if (notifyOn) try { new Notification(ttl, { body }); } catch (e) {} }
+  }
+  if (globe && follow && !dragging) { const p = posAt(Math.max(0, Math.min(t, CATCH))); rot[0] += ((-p[0] - rot[0] + 540) % 360 - 180) * .05; rot[1] += (-p[1] * .6 - rot[1]) * .05; }
+  drawMap(t);
+}
+/* ================= feed + catches ================= */
+let llUpdates = [], lastFeedKey = '', lastSpokenT = null;
+const PLAIN = [[/\bGSE\b/g, 'ground equipment (GSE)'], [/\bNET\b/g, 'no earlier than'], [/\bT-(\d+)/g, 'T-minus $1'], [/\bWX\b/gi, 'weather'], [/\bRTLS\b/g, 'return to launch site'], [/\bOLM\b/g, 'launch mount'], [/\bFTS\b/g, 'flight termination system'], [/\bstatic fire\b/gi, 'static fire (engine test on the ground)']];
+const plain = s => PLAIN.reduce((a, [r, w]) => a.replace(r, w), s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const tStamp = s => (s < 0 ? 'T−' : 'T+') + (Math.abs(s) < 3600 ? pad(Math.abs(s) / 60) + ':' + pad(Math.abs(s) % 60) : hms(s));
+function feedAt(t) {
+  const items = FEED.filter(f => f[0] <= t).map(f => ({ t: f[0], title: f[1], text: f[2], heard: f[3] }));
+  if (t > 1576 && t < 77727) { // orbit laps
+    const n = orbitNo(t);
+    for (let k = 1; k < n; k++) { const at = cumOrbitStart(k + 1); if (at <= t) items.push({ t: at, title: 'Orbit ' + k + ' complete', text: 'Starship has gone all the way around Earth ' + k + (k === 1 ? ' time' : ' times') + '. About ' + (15 - k) + ' laps to go.', heard: '' }); }
+  }
+  return items.sort((a, b) => b.t - a.t);
+}
+const orbitStarts = []; function cumOrbitStart(k) { if (orbitStarts[k] !== undefined) return orbitStarts[k]; let lo = 1576, hi = CATCH; const target = (k - 1) * 2 * Math.PI; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (cum[m] >= target) hi = m; else lo = m; } return (orbitStarts[k] = hi); }
+store.log = store.log || [];
+function logEvent(title, text) { store.log.unshift({ ms: Date.now(), title, text }); store.log = store.log.slice(0, 30); save(); lastFeedKey = ''; say(title + '. ' + text); }
+let curStatus = store.status || '';
+function updateFeed(t) {
+  const items = feedAt(t), cur = items[0], nxt = FEED.find(f => f[0] > t);
+  const sp = STATUS_PLAIN[curStatus], bad = /Hold/i.test(curStatus) ? 'hold' : /Fail/i.test(curStatus) ? 'scrub' : '';
+  $('nowCard').classList.toggle('hold', bad === 'hold'); $('nowCard').classList.toggle('scrub', bad === 'scrub');
+  if (bad === 'hold' && t < 0) {
+    setText('nowWhen', 'Status · ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })); setText('nowTitle', sp[0]); setText('nowText', sp[1]); $('nowHeard').innerHTML = 'You might hear: <q>We are holding at T-minus…</q>';
+  } else if (cur) {
+    setText('nowWhen', 'Now · ' + tStamp(cur.t)); setText('nowTitle', cur.title); setText('nowText', cur.text);
+    $('nowHeard').innerHTML = cur.heard ? 'You might hear: <q>' + esc(cur.heard) + '</q>' : '';
+  } else { setText('nowWhen', 'Before the webcast'); setText('nowTitle', 'Waiting for the webcast'); setText('nowText', 'Next launch attempt: ' + fmtDay(T0) + ' at ' + fmtTime(T0) + ' your time' + (/TBC|TBD|Hold/i.test($('status').textContent) || $('status').textContent === 'To Be Confirmed' ? ' (not confirmed yet)' : '') + '. SpaceX coverage usually starts about 30 minutes before liftoff, and this feed explains every step in plain words as it happens.'); $('nowHeard').innerHTML = ''; }
+  setText('nextTitle', nxt ? nxt[1] : 'Mission complete'); setText('nextIn', nxt ? 'in ' + hms(nxt[0] - t) : '—');
+  const key = items.length + '|' + llUpdates.length + '|' + store.log.length + '|' + (simOn ? 's' : 'l');
+  if (key === lastFeedKey) return;
+  // speak a new mission event (not on first draw)
+  if (lastFeedKey && cur && cur.t !== lastSpokenT && t - cur.t < 30) { lastSpokenT = cur.t; say(cur.title + '. ' + cur.text); }
+  if (!lastFeedKey && cur) lastSpokenT = cur.t;
+  lastFeedKey = key;
+  const ll = simOn ? [] : llUpdates.map(([ms, c]) => ({ t: (ms - T0) / 1000, title: 'Launch Library update', text: c, ll: 1 }));
+  const mine = simOn ? [] : store.log.map(e => ({ t: (e.ms - T0) / 1000, title: e.title, text: e.text, ll: 1 }));
+  $('log').innerHTML = items.concat(ll, mine).sort((a, b) => b.t - a.t).map(i => `<li class="${i.ll ? 'll' : ''}"><time>${i.ll ? new Date(T0 + i.t * 1000).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : tStamp(Math.round(i.t))}</time><div><b>${esc(i.title)}</b><p>${esc(i.text)}</p></div></li>`).join('') || '<li><time>—</time><div><b>Standing by</b><p>Events will appear here as they happen.</p></div></li>';
+}
+store.catches = store.catches || {};
+function updateCatches(t) {
+  const C = [['b', 389, 'cB'], ['s', CATCH, 'cS']]; let score = 0;
+  for (const [k, at, id] of C) {
+    const el = $(id), v = store.catches[T0 + k], dt = at - t;
+    if (v === 'yes') score++;
+    el.classList.toggle('hot', !v && dt < 90 && dt > -60); el.classList.toggle('yes', v === 'yes'); el.classList.toggle('no', v === 'no');
+    setText(id + 'cd', v === 'yes' ? 'CAUGHT ✓' : v === 'no' ? 'Not caught' : dt > 0 ? 'T−' + hms(dt) : 'Happening!');
+    const msg = v === 'yes' ? 'You saw it happen. History!' : v === 'no' ? 'Not this time. Every flight teaches them something.'
+      : dt > 3600 ? 'Starts at ' + fmtTime(T0 + at * 1000) + ' your time.'
+      : dt > 90 ? 'Coming up. Have the livestream ready.'
+      : dt > 0 ? 'LOOK AT THE TOWER NOW!' : dt > -120 ? 'Did the arms grab it? Tap what you saw.' : 'Tap what you saw on the stream.';
+    setText(id + 'msg', msg);
+    el.querySelectorAll('button').forEach(b => { b.classList.toggle('pick-yes', v === 'yes' && b.dataset.v === 'yes'); b.classList.toggle('pick-no', v === 'no' && b.dataset.v === 'no'); });
+  }
+  setText('scoreTxt', score + ' / 2');
+}
+document.querySelector('.catches').addEventListener('click', e => {
+  const b = e.target.closest('button[data-c]'); if (!b) return;
+  const key = T0 + b.dataset.c; store.catches[key] = store.catches[key] === b.dataset.v ? undefined : b.dataset.v; save();
+  if (store.catches[key] === 'yes') { toast(b.dataset.c === 'b' ? 'Booster caught! 🥢' : 'Ship caught! 🥢', 3000); chopsticks(); flyRocket(); }
+  if (store.catches[T0 + 'b'] === 'yes' && store.catches[T0 + 's'] === 'yes') setTimeout(() => toast('DOUBLE CATCH · full reuse achieved', 5000), 1500);
+});
+const gl = $('gloss');
+function drawGloss() { const q = $('glossQ').value.trim().toLowerCase(); gl.innerHTML = GLOSS.filter(([a, b]) => !q || (a + ' ' + b).toLowerCase().includes(q)).map(([a, b]) => `<div><b>${esc(a)}</b><p>${esc(b)}</p></div>`).join('') || '<div><b>Not found</b><p>Try another word, or check the mission feed above.</p></div>'; }
+$('glossQ').addEventListener('input', drawGloss); drawGloss();
+
+/* ================= voice, drive mode, now bar ================= */
+let voiceOn = !!store.voice, lastSay = '';
+const synth = window.speechSynthesis;
+function say(text, urgent) {
+  if (!voiceOn || !synth || text === lastSay) return; lastSay = text;
+  try { if (urgent) synth.cancel(); const u = new SpeechSynthesisUtterance(text.replace(/T\+/g, 'T plus ').replace(/T−|T-/g, 'T minus ').replace(/km\/h/g, 'kilometers per hour')); u.rate = 1.02; synth.speak(u); } catch (e) {}
+}
+function setVoice(on) {
+  voiceOn = on; store.voice = on; save();
+  for (const b of [$('voiceBtn'), $('dVoice')]) { b.textContent = on ? 'Voice on' : 'Voice off'; b.classList.toggle('on', on); }
+  if (on) { lastSay = ''; say('Voice updates on. I will read out each step of the mission.'); } else synth?.cancel();
+}
+$('voiceBtn').onclick = () => setVoice(!voiceOn); $('dVoice').onclick = () => setVoice(!voiceOn);
+if (voiceOn) { $('voiceBtn').textContent = 'Voice on'; $('voiceBtn').classList.add('on'); $('dVoice').textContent = 'Voice on'; $('dVoice').classList.add('on'); }
+let wake = null;
+async function keepAwake() { try { wake = await navigator.wakeLock?.request('screen'); } catch (e) {} }
+document.addEventListener('visibilitychange', () => { if (!document.hidden && $('drive').classList.contains('open')) keepAwake(); });
+function openDrive() {
+  $('drive').classList.add('open'); keepAwake(); if (!voiceOn) setVoice(true);
+  if (!started) setAuto(true);
+}
+$('driveBtn').onclick = openDrive;
+$('dExit').onclick = () => { $('drive').classList.remove('open'); try { wake?.release(); } catch (e) {} };
+$('dAudio').onclick = () => {
+  wantSound = !wantSound; $('dAudio').textContent = wantSound ? 'Stream sound on' : 'Stream sound off'; $('dAudio').classList.toggle('on', wantSound);
+  if (!started) setAuto(true);
+  try { if (wantSound) { player?.unMute(); player?.setVolume(100); player?.playVideo(); } else player?.mute(); } catch (e) {}
+};
+const SPOKEN = [[-1800, 'Thirty minutes to liftoff. The webcast should be starting.'], [-600, 'Ten minutes to liftoff.'], [-300, 'Five minutes to liftoff.'], [-60, 'One minute to liftoff.'], [-30, 'Thirty seconds.'],
+  [330, 'Booster catch in about one minute. This is the moment to watch.'], [CATCH - 600, 'Ship catch in about ten minutes.'], [CATCH - 60, 'Ship catch in about one minute.']];
+let lastTickSec = null;
+function perSecond(t) {
+  const sec = Math.floor(t);
+  if (lastTickSec !== null && sec !== lastTickSec) {
+    for (const [at, line] of SPOKEN) if (lastTickSec < at && sec >= at) say(line, true);
+    if (sec >= -10 && sec <= -1 && lastTickSec < sec && /Go/.test(curStatus || 'Go')) say(String(-sec), true);
+  }
+  lastTickSec = sec;
+  // now bar
+  const nb = $('nowbar'), hold = /Hold/i.test(curStatus), cur = feedAt(t)[0], nxt = FEED.find(f => f[0] > t);
+  const hot = (t > 300 && t < 420) || (t > CATCH - 120 && t < CATCH + 60);
+  nb.className = 'nowbar' + (hold ? ' scrub' : hot ? ' alert' : '');
+  setText('nbPhase', hold ? 'Countdown on hold' : hot ? 'Catch attempt · watch the tower now' : cur ? cur.title : 'Next attempt ' + fmtDay(T0) + ' · ' + fmtTime(T0));
+  setText('nbNext', nxt ? nxt[1] + ' in ' + hms(nxt[0] - t) : '');
+  // drive overlay
+  if ($('drive').classList.contains('open')) {
+    setText('dClock', (t < 0 ? 'T−' : 'T+') + hms(t < 0 ? Math.ceil(-t) : Math.min(t, CATCH)));
+    setText('dTitle', hold ? 'On hold' : cur ? cur.title : 'Waiting for the webcast');
+    setText('dText', hold ? STATUS_PLAIN['On Hold'][1] : cur ? cur.text : 'Liftoff is planned for ' + fmtDay(T0) + ' at ' + fmtTime(T0) + '. I will speak every update.');
+    setText('dNext', nxt ? 'Next: ' + nxt[1] + ' in ' + hms(nxt[0] - t) : 'Mission complete');
+    setText('dStatus', $('status').textContent);
+    const v = store.catches || {};
+    setText('dB', v[T0 + 'b'] === 'yes' ? 'Caught ✓' : v[T0 + 'b'] === 'no' ? 'Missed' : 389 - t > 0 ? 'in ' + hms(389 - t) : 'Now!');
+    setText('dS', v[T0 + 's'] === 'yes' ? 'Caught ✓' : v[T0 + 's'] === 'no' ? 'Missed' : CATCH - t > 0 ? 'in ' + hms(CATCH - t) : 'Now!');
+    $('drive').classList.toggle('hot', hot);
+  }
+  if (started && autoDir) direct();
+}
+// mobile nav highlight
+const secs = ['top', 'feed', 'live', 'tracker', 'decoder'].map(id => $(id)), mLinks = [...$('mnav').querySelectorAll('a')];
+const navIO = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { const i = secs.indexOf(e.target); mLinks.forEach((a, j) => a.classList.toggle('on', j === i)); } }, { rootMargin: '-45% 0px -50% 0px' });
+secs.forEach(x => navIO.observe(x));
+// start the director automatically (muted, so browsers allow autoplay)
+function ytReady() { if (autoDir) setAuto(true); }
+if (window.YT && YT.Player) ytReady(); else window.onYouTubeIframeAPIReady = ytReady;
+
+function setLocalTimes() {
+  setText('liftLocal', fmtDay(T0) + ' · ' + fmtTime(T0));
+  setText('catchLocal', fmtDay(T0 + CATCH * 1000) + ' · ' + new Date(T0 + CATCH * 1000).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }));
+}
+setLocalTimes(); buildRise();
+
+let lastFrame = performance.now();
+function frame(now) {
+  const dt = (now - lastFrame) / 1000; lastFrame = now;
+  if (simOn && simSpeed) { simT = Math.min(82200, simT + dt * simSpeed); $('simR').value = simT; setText('simT', (simT < 0 ? 'T−' : 'T+') + hms(simT)); }
+  drawStars(now); update();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* ================= Launch Library sync ================= */
+let syncTimer;
+function scheduleSync(ms) { clearTimeout(syncTimer); syncTimer = setTimeout(sync, ms); }
+function paintStatus(st, ab) {
+  $('status').textContent = STATUS_PLAIN[st]?.[0] || st || '—';
+  const col = /Go|Success|Flight/i.test(st) ? 'var(--go)' : /Hold|TBD|TBC|Confirm|Determin/i.test(st + ab) ? '#ffc23d' : '#ff4d4d';
+  $('statusDot').style.background = col; $('statusDot').style.boxShadow = '0 0 10px ' + col;
+}
+if (store.status) paintStatus(store.status, '');
+async function sync() {
+  let next = 10 * 60 * 1000;
+  try {
+    const r = await fetch(LL2);
+    if (r.status === 429) { $('syncTxt').textContent = 'Launch Library is busy, retrying soon'; scheduleSync(4 * 60 * 1000); return; }
+    if (!r.ok) throw 0; const d = await r.json();
+    const net = Date.parse(d.net), st = d.status?.name || '';
+    if (net && Math.abs(net - T0) > 1000) {
+      const moved = net - T0, prevT0 = T0;
+      T0 = net; setLocalTimes(); buildRise(); Object.keys(trackCache).forEach(k => delete trackCache[k]);
+      if (store.t0) logEvent(moved > 3 * 3600e3 ? 'Launch moved to ' + fmtDay(T0) : 'New launch time', (moved > 3 * 3600e3 ? 'Today\'s attempt is off (a scrub). ' : '') + 'Liftoff is now ' + fmtDay(T0) + ' at ' + fmtTime(T0) + ' your time' + (moved > 0 ? ', ' + Math.round(moved / 60000) + ' minutes later than before.' : '.'));
+      lastDirPhase = -1;
+    }
+    if (net) { store.t0 = net; save(); }
+    if (st && st !== curStatus) { if (curStatus) { const p = STATUS_PLAIN[st]; logEvent('Status: ' + (p?.[0] || st), p?.[1] || ''); } curStatus = st; store.status = st; save(); }
+    paintStatus(st, d.status?.abbrev || '');
+    const tt = (Date.now() - T0) / 1000; if (tt > -5400 && tt < 900) next = 4 * 60 * 1000; else if (tt > -86400) next = 8 * 60 * 1000; else next = 20 * 60 * 1000;
+    if (d.window_start && d.window_end) { const f = s => new Date(s).toISOString().slice(11, 16); $('windowTxt').textContent = f(d.window_start) + '–' + f(d.window_end) + ' UTC'; }
+    llUpdates = (d.updates || []).slice(0, 6).map(u => [Date.parse(u.created_on), plain(String(u.comment || ''))]); lastFeedKey = '';
+    const nv = {};
+    for (const v of (d.vid_urls || [])) {
+      const m = String(v.url || '').match(/(?:v=|youtu\.be\/|live\/)([\w-]{11})/); if (!m) continue;
+      const pub = (v.publisher?.name || (typeof v.publisher === 'string' ? v.publisher : '')) + ' ' + (v.title || ''), k = /nasaspaceflight|\bnsf\b/i.test(pub) ? 'nsf' : /everyday/i.test(pub) ? 'ea' : /spaceflight ?now/i.test(pub) ? 'sfn' : /space ?affairs/i.test(pub) ? 'sa' : /videofromspace|space\.com/i.test(pub) ? 'spacex' : null;
+      if (k && (!nv[k] || Date.parse(v.start_time || 0) > Date.parse(nv[k].start || 0))) nv[k] = { id: m[1], live: !!v.live, title: v.title || '', start: v.start_time };
+    }
+    const changed = JSON.stringify(nv) !== JSON.stringify(vids); vids = nv; drawTabs();
+    if (changed && started && autoDir) { lastDirPhase = -1; direct(); }
+    $('syncTxt').textContent = 'last synced ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  } catch (e) { $('syncTxt').textContent = 'sync failed, using the last known time'; }
+  scheduleSync(next);
+}
+sync();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { lastFeedKey = ''; } });
+
+/* ================= simulator ================= */
+$('simBtn').onclick = () => $('sim').classList.toggle('open');
+function setSim(on) { simOn = on; $('simLive').classList.toggle('on', !on); if (!on) { simSpeed = 0; $('simPlay').textContent = 'Play ×60'; } else { simT = +$('simR').value; } }
+$('simLive').onclick = () => setSim(false);
+$('simR').addEventListener('input', () => { setSim(true); simT = +$('simR').value; setText('simT', (simT < 0 ? 'T−' : 'T+') + hms(simT)); });
+const speeds = [0, 60, 600, 6000]; let si = 0;
+$('simPlay').onclick = () => { if (!simOn) { setSim(true); simT = Math.max(-3600, Math.min(82200, (Date.now() - T0) / 1000)); } si = (si + 1) % speeds.length; simSpeed = speeds[si]; $('simPlay').textContent = simSpeed ? 'Speed ×' + simSpeed : 'Play ×60'; };
+
+/* ================= easter eggs ================= */
+const KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
+let kpos = 0, typed = '';
+function flyRocket() {
+  const f = $('fly'); f.style.display = 'block'; f.style.left = (20 + Math.random() * 60) + 'vw';
+  f.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-130vh)' }], { duration: 2600, easing: 'cubic-bezier(.5,0,.9,.3)' }).onfinish = () => f.style.display = 'none';
+  warp = 1; setTimeout(() => warp = 0, 2600); rumble();
+}
+function chopsticks() {
+  const a = $('arms'); toast('Chopsticks engaged 🥢', 2500);
+  a.style.transform = 'translateY(-120px)'; setTimeout(() => a.style.transform = 'translateY(0) scaleX(1.06)', 1300); setTimeout(() => a.style.transform = '', 2600);
+}
+function fdPoll() {
+  const st = ['Launch director', 'Booster', 'Ship', 'Propulsion', 'Ground systems', 'Range', 'Weather', 'Recovery (chopsticks)', 'You'];
+  $('poll').innerHTML = st.map(s => `<div><span>${s}</span><i>…</i></div>`).join('');
+  $('fd').classList.add('open');
+  [...$('poll').querySelectorAll('i')].forEach((i, n) => setTimeout(() => { i.textContent = n === st.length - 1 ? 'GO (obviously)' : 'GO'; i.className = 'go'; beep(700 + n * 60, .08); if (n === st.length - 1) toast('All stations go for launch', 2500); }, 450 * (n + 1)));
+}
+$('fdClose').onclick = () => $('fd').classList.remove('open');
+$('fd').onclick = e => { if (e.target.id === 'fd') $('fd').classList.remove('open'); };
+let brandClicks = 0, brandTimer;
+$('brand').onclick = () => { brandClicks++; clearTimeout(brandTimer); brandTimer = setTimeout(() => brandClicks = 0, 1200); if (brandClicks >= 5) { brandClicks = 0; fdPoll(); } };
+$('tower').style.cursor = 'pointer'; $('tower').addEventListener('click', chopsticks);
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  kpos = e.key === KONAMI[kpos] || e.key.toLowerCase() === KONAMI[kpos] ? kpos + 1 : (e.key === KONAMI[0] ? 1 : 0);
+  if (kpos === KONAMI.length) { kpos = 0; toast('Ludicrous mode · full thrust', 2600); flyRocket(); }
+  if (e.key.length === 1) {
+    typed = (typed + e.key.toLowerCase()).slice(-12);
+    if (typed.endsWith('mars')) { document.body.classList.toggle('mars'); toast(document.body.classList.contains('mars') ? 'Occupy Mars · next stop Jezero' : 'Back to Earth'); }
+    if (typed.endsWith('starman')) { starman.on = !starman.on; toast(starman.on ? 'A red roadster is now orbiting the map' : 'Starman has left the chat'); }
+    if (typed.endsWith('42')) toast("Don't panic. Bring a towel. 🧣");
+    if (typed.endsWith('chopsticks')) chopsticks();
+    if (typed.endsWith('scrub')) { $('status').textContent = 'SCRUB?!'; toast('Just kidding. Still go.', 2200); setTimeout(() => sync(), 2300); }
+    if (typed.endsWith('go')) fdPoll();
+  }
+});
+}
+</script>
+</body>
+</html>
