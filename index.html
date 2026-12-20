@@ -241,7 +241,7 @@ body:not(.mars) .fact-big em{text-decoration:underline;text-decoration-thickness
   h2{font-size:30px}
   .hero{min-height:auto}
   .hero .wrap{padding-top:20px}
-  .stack{height:240px;order:2!important}
+  .stack{height:240px;order:2!important;overflow:hidden}
   #clock{font-size:clamp(56px,19vw,96px)}
   #phaseLine{font-size:17px;letter-spacing:.14em}
   .facts-row b{font-size:18px}
@@ -568,7 +568,7 @@ footer .wrap{display:grid;gap:10px}
 {
 /* ================= mission data ================= */
 const LL2 = location.search.includes('ll=test') ? 'll-test.json' : 'https://ll.thespacedevs.com/2.3.0/launches/82873f6f-dc68-46bd-a3cb-456a3871ed27/';
-let T0 = Date.parse('2026-12-20T21:10:45Z');
+let T0 = Date.parse('2026-12-21T21:00:00Z'); // last known NET; Launch Library sync replaces it
 const CATCH = 81129; // T+22:32:09
 const EV = [
   ['Liftoff', 0], ['Max-Q', 58], ['MECO', 138], ['Hot staging', 140], ['Boostback', 145],
@@ -674,7 +674,7 @@ const fmtDay = ms => new Date(ms).toLocaleDateString([], { weekday: 'short', mon
 let store = {}; try { store = JSON.parse(localStorage.getItem('f16') || '{}'); } catch (e) {}
 const save = () => { try { localStorage.setItem('f16', JSON.stringify(store)); } catch (e) {} };
 let mph = !!store.mph, sound = false;
-if (store.t0 && store.t0 > Date.parse('2026-12-20T20:00:00Z')) T0 = store.t0;
+if (store.t0 && store.t0 > Date.parse('2026-12-21T00:00:00Z')) T0 = store.t0;
 const spd = k => mph ? Math.round(k * 0.621371).toLocaleString() : Math.round(k).toLocaleString();
 const spdU = () => mph ? 'mph' : 'km/h';
 const dist = k => mph ? Math.round(k * 0.621371).toLocaleString() + ' mi' : Math.round(k).toLocaleString() + ' km';
@@ -1018,7 +1018,7 @@ function feedAt(t) {
 const orbitStarts = []; function cumOrbitStart(k) { if (orbitStarts[k] !== undefined) return orbitStarts[k]; let lo = 1576, hi = CATCH; const target = (k - 1) * 2 * Math.PI; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (cum[m] >= target) hi = m; else lo = m; } return (orbitStarts[k] = hi); }
 store.log = store.log || [];
 function logEvent(title, text) { store.log.unshift({ ms: Date.now(), title, text }); store.log = store.log.slice(0, 30); save(); lastFeedKey = ''; say(title + '. ' + text); }
-let curStatus = store.status || '';
+let curStatus = store.status || 'To Be Confirmed';
 function updateFeed(t) {
   const items = feedAt(t), cur = items[0], nxt = FEED.find(f => f[0] > t);
   const sp = STATUS_PLAIN[curStatus], bad = /Hold/i.test(curStatus) ? 'hold' : /Fail/i.test(curStatus) ? 'scrub' : '';
@@ -1156,12 +1156,12 @@ function paintStatus(st, ab) {
   const col = /Go|Success|Flight/i.test(st) ? 'var(--go)' : /Hold|TBD|TBC|Confirm|Determin/i.test(st + ab) ? '#ffc23d' : '#ff4d4d';
   $('statusDot').style.background = col; $('statusDot').style.boxShadow = '0 0 10px ' + col;
 }
-if (store.status) paintStatus(store.status, '');
+paintStatus(curStatus, '');
 async function sync() {
   let next = 10 * 60 * 1000;
   try {
     const r = await fetch(LL2);
-    if (r.status === 429) { $('syncTxt').textContent = 'Launch Library is busy, retrying soon'; scheduleSync(4 * 60 * 1000); return; }
+    if (r.status === 429) { $('syncTxt').textContent = 'Launch Library is busy, retrying soon'; scheduleSync((store.t0 ? 4 : 1.5) * 60 * 1000); return; }
     if (!r.ok) throw 0; const d = await r.json();
     const net = Date.parse(d.net), st = d.status?.name || '';
     if (net && Math.abs(net - T0) > 1000) {
