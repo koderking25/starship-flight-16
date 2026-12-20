@@ -193,6 +193,7 @@ body:not(.mars) .fact-big em{text-decoration:underline;text-decoration-thickness
 .gloss div{background:var(--panel);padding:18px}
 .gloss b{display:block;font:500 20px "Barlow Condensed";letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
 .gloss p{margin:0;color:var(--dim);font-size:15px}
+.greet{font:500 clamp(26px,4vw,40px)/1.1 "Barlow Condensed";letter-spacing:.06em;margin-bottom:14px}
 /* now bar */
 .nowbar{border-top:1px solid var(--faint);font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:600}
 .nowbar .wrap{display:flex;gap:16px;align-items:center;height:34px;overflow:hidden;white-space:nowrap}
@@ -311,6 +312,7 @@ footer .wrap{display:grid;gap:10px}
   <canvas id="stars"></canvas>
   <div class="wrap">
     <div>
+      <div id="greet" class="greet">Hello, Neil</div>
       <div class="mission"><strong>Starlink Group 31-3</strong> &nbsp;·&nbsp; Starbase, Texas &nbsp;·&nbsp; Pad 2</div>
       <div class="cap clock-label" id="clockLabel">Countdown to liftoff</div>
       <div id="clock"><span class="sign">T−</span>00:00:00</div>
@@ -1067,6 +1069,9 @@ const gl = $('gloss');
 function drawGloss() { const q = $('glossQ').value.trim().toLowerCase(); gl.innerHTML = GLOSS.filter(([a, b]) => !q || (a + ' ' + b).toLowerCase().includes(q)).map(([a, b]) => `<div><b>${esc(a)}</b><p>${esc(b)}</p></div>`).join('') || '<div><b>Not found</b><p>Try another word, or check the mission feed above.</p></div>'; }
 $('glossQ').addEventListener('input', drawGloss); drawGloss();
 
+/* ================= greeting ================= */
+const greeting = () => { const h = new Date().getHours(); return (h >= 5 && h < 12 ? 'Good morning' : h >= 12 && h < 17 ? 'Good afternoon' : 'Good evening') + ', Neil'; };
+setText('greet', greeting()); setInterval(() => setText('greet', greeting()), 60000);
 /* ================= voice, drive mode, now bar ================= */
 let voiceOn = !!store.voice, lastSay = '';
 const synth = window.speechSynthesis;
@@ -1077,7 +1082,7 @@ function say(text, urgent) {
 function setVoice(on) {
   voiceOn = on; store.voice = on; save();
   for (const b of [$('voiceBtn'), $('dVoice')]) { b.textContent = on ? 'Voice on' : 'Voice off'; b.classList.toggle('on', on); }
-  if (on) { lastSay = ''; say('Voice updates on. I will read out each step of the mission.'); } else synth?.cancel();
+  if (on) { lastSay = ''; say(greeting() + '. Voice updates are on. I will read out each step of the mission.'); } else synth?.cancel();
 }
 $('voiceBtn').onclick = () => setVoice(!voiceOn); $('dVoice').onclick = () => setVoice(!voiceOn);
 if (voiceOn) { $('voiceBtn').textContent = 'Voice on'; $('voiceBtn').classList.add('on'); $('dVoice').textContent = 'Voice on'; $('dVoice').classList.add('on'); }
